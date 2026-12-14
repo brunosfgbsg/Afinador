@@ -1,0 +1,34 @@
+# Cria automaticamente a release no GitHub quando a versão em js/version.js muda.
+# Fluxo: node tools/bump.mjs -> commit -> push para main -> esta action cria a tag e a release.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [js/version.js]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ler versão
+        id: v
+        run: |
+          VERSION=$(grep -oE "v[0-9]\.[0-9]\.[0-9]" js/version.js | head -1)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Versão: $VERSION"
+      - name: Criar release (se ainda não existir)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "A release $VERSION já existe."
+          else
+            gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+          fi

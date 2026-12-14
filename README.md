@@ -17,7 +17,8 @@ Formato `vX.Y.Z`, cada dígito de 0 a 9. Ao passar de 9, volta a 0 e incrementa 
 Para lançar uma versão:
 1. `node tools/bump.mjs` (atualiza `js/version.js` e `sw.js`)
 2. Commit e push para `main`
-3. Criar a release no GitHub com a tag da nova versão
+
+A GitHub Action `Release` cria a tag e a release automaticamente quando `js/version.js` muda.
 
 ## Desenvolvimento
 Sem dependências nem build. Para testar localmente: `npx serve .` (ou qualquer servidor estático) e abrir `http://localhost:3000`. O microfone exige HTTPS ou `localhost`.
