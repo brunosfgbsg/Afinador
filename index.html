@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Afinador</title>
+  <meta name="description" content="Afinador de baixo e guitarra, com metrónomo.">
+  <meta name="theme-color" content="#111418">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Afinador">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Afinador</h1>
+    <button id="btn-settings" class="icon-btn" aria-label="Definições" title="Definições">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section id="view-tuner" class="view active" aria-label="Afinador">
+      <div class="placeholder">
+        <div class="note-big">–</div>
+        <p>O afinador chega na próxima versão.</p>
+        <p class="muted">Lá de referência: <span class="a4-label">440</span> Hz</p>
+      </div>
+    </section>
+
+    <section id="view-metronome" class="view" aria-label="Metrónomo">
+      <div class="placeholder">
+        <div class="note-big">♩</div>
+        <p>O metrónomo chega numa próxima versão.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist">
+    <button class="tab active" data-view="view-tuner" role="tab">Afinador</button>
+    <button class="tab" data-view="view-metronome" role="tab">Metrónomo</button>
+  </nav>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog" class="sheet">
+      <div class="sheet-head">
+        <h2 id="settings-title">Definições</h2>
+        <button class="text-btn" value="close">Fechar</button>
+      </div>
+
+      <div class="group">
+        <label class="row" for="a4">
+          <span>Lá de referência</span>
+          <span class="a4-control">
+            <button type="button" class="step" data-step="-1" aria-label="Diminuir">−</button>
+            <input id="a4" type="number" inputmode="numeric" min="415" max="466" step="1" value="440">
+            <span class="unit">Hz</span>
+            <button type="button" class="step" data-step="1" aria-label="Aumentar">+</button>
+          </span>
+        </label>
+        <button type="button" id="a4-reset" class="row link">Repor 440 Hz</button>
+      </div>
+
+      <div class="group">
+        <div class="row"><span>Versão</span><span id="version" class="muted"></span></div>
+        <button type="button" id="btn-update" class="row link">Procurar atualizações</button>
+        <p id="update-status" class="status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
