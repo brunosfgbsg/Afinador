@@ -1,6 +1,6 @@
 // Service worker: guarda a app em cache para funcionar offline.
 // A versão muda a cada release, o que faz o browser instalar o worker novo.
-const VERSION = 'v0.0.1';
+const VERSION = 'v0.0.2';
 const CACHE = `afinador-${VERSION}`;
 
 const ASSETS = [
@@ -12,6 +12,10 @@ const ASSETS = [
   'js/settings.js',
   'js/updater.js',
   'js/version.js',
+  'js/tuner.js',
+  'js/audio.js',
+  'js/pitch.js',
+  'js/notes.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',

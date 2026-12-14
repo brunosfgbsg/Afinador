@@ -1,0 +1,105 @@
+// Entrada de áudio: microfone embutido ou interface áudio (ex.: Behringer UMC22).
+
+let ctx = null;
+
+export function getContext() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC({ latencyHint: 'interactive' });
+  }
+  return ctx;
+}
+
+/** Lista as entradas de áudio. Os nomes só aparecem depois de dar permissão ao microfone. */
+export async function listInputs() {
+  if (!navigator.mediaDevices?.enumerateDevices) return [];
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  return devices
+    .filter((d) => d.kind === 'audioinput')
+    .map((d, i) => ({ id: d.deviceId, label: d.label || `Entrada ${i + 1}` }));
+}
+
+export class AudioInput {
+  constructor() {
+    this.stream = null;
+    this.source = null;
+    this.analyser = null;
+    this.buffer = null;
+  }
+
+  get running() {
+    return !!this.stream;
+  }
+
+  /**
+   * @param {string} [deviceId]  vazio = entrada por omissão do sistema
+   * @param {number} [fftSize]
+   */
+  async start(deviceId = '', fftSize = 4096) {
+    this.stop();
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error('Este browser não permite acesso ao microfone.');
+    }
+    const audio = {
+      // Desligar o processamento de voz: estraga a deteção de notas.
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false,
+    };
+    if (deviceId) audio.deviceId = { exact: deviceId };
+
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio });
+    } catch (err) {
+      // A entrada guardada pode já não existir (interface desligado): usa a de omissão.
+      if (deviceId && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError')) {
+        delete audio.deviceId;
+        stream = await navigator.mediaDevices.getUserMedia({ audio });
+      } else {
+        throw err;
+      }
+    }
+
+    const ac = getContext();
+    if (ac.state !== 'running') await ac.resume();
+
+    this.stream = stream;
+    this.source = ac.createMediaStreamSource(stream);
+    this.analyser = ac.createAnalyser();
+    this.analyser.fftSize = fftSize;
+    this.analyser.smoothingTimeConstant = 0;
+    // Num interface estéreo (UMC22: entrada 1 à esquerda, 2 à direita) a mistura
+    // para mono apanha as duas entradas.
+    this.source.connect(this.analyser);
+    this.buffer = new Float32Array(this.analyser.fftSize);
+    return { sampleRate: ac.sampleRate, label: stream.getAudioTracks()[0]?.label || '' };
+  }
+
+  read() {
+    this.analyser.getFloatTimeDomainData(this.buffer);
+    return this.buffer;
+  }
+
+  stop() {
+    this.stream?.getTracks().forEach((t) => t.stop());
+    this.source?.disconnect();
+    this.stream = null;
+    this.source = null;
+    this.analyser = null;
+  }
+}
+
+export function describeError(err) {
+  switch (err?.name) {
+    case 'NotAllowedError':
+    case 'SecurityError':
+      return 'Sem permissão para usar o microfone. Autoriza o acesso nas definições do browser e tenta de novo.';
+    case 'NotFoundError':
+      return 'Nenhuma entrada de áudio encontrada. Liga um microfone ou interface áudio.';
+    case 'NotReadableError':
+      return 'A entrada de áudio está ocupada por outra app.';
+    default:
+      return err?.message || 'Não foi possível iniciar o áudio.';
+  }
+}

@@ -1,7 +1,7 @@
 // Definições guardadas no aparelho (localStorage).
 
 const KEY = 'afinador.settings';
-const DEFAULTS = { a4: 440 };
+const DEFAULTS = { a4: 440, tuning: 'guitar', inputId: '' };
 export const A4_MIN = 415;
 export const A4_MAX = 466;
 

@@ -1,6 +1,8 @@
 import { VERSION } from './version.js';
 import * as settings from './settings.js';
 import { checkForUpdates } from './updater.js';
+import { initTuner } from './tuner.js';
+import { listInputs } from './audio.js';
 
 // --- Separadores ---
 const tabs = document.querySelectorAll('.tab');
@@ -22,6 +24,7 @@ const updateBtn = document.getElementById('btn-update');
 document.getElementById('version').textContent = VERSION;
 
 document.getElementById('btn-settings').addEventListener('click', () => {
+  refreshInputs();
   statusEl.textContent = '';
   statusEl.className = 'status';
   dialog.showModal();
@@ -58,6 +61,28 @@ updateBtn.addEventListener('click', async () => {
   });
   updateBtn.disabled = false;
 });
+
+// --- Entrada áudio ---
+const inputSelect = document.getElementById('input-select');
+
+async function refreshInputs() {
+  let inputs = [];
+  try { inputs = await listInputs(); } catch { /* sem suporte */ }
+  const current = settings.get('inputId');
+  inputSelect.replaceChildren(new Option('Por omissão do sistema', ''));
+  inputs
+    .filter((d) => d.id && d.id !== 'default' && d.id !== 'communications')
+    .forEach((d) => inputSelect.add(new Option(d.label, d.id)));
+  inputSelect.value = [...inputSelect.options].some((o) => o.value === current) ? current : '';
+}
+
+inputSelect.addEventListener('change', () => settings.set('inputId', inputSelect.value));
+document.addEventListener('audio-permission', refreshInputs);
+navigator.mediaDevices?.addEventListener?.('devicechange', refreshInputs);
+refreshInputs();
+
+// --- Afinador ---
+initTuner();
 
 // --- Service worker (funcionar offline e atualizações) ---
 if ('serviceWorker' in navigator) {

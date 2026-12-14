@@ -23,4 +23,4 @@ A GitHub Action `Release` cria a tag e a release automaticamente quando `js/vers
 ## Desenvolvimento
 Sem dependências nem build. Para testar localmente: `npx serve .` (ou qualquer servidor estático) e abrir `http://localhost:3000`. O microfone exige HTTPS ou `localhost`.
 
-Testes: `node tools/test.mjs`
+Testes: `node tools/test.mjs` e `node tools/test-pitch.mjs`
