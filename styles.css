@@ -223,3 +223,44 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   .note { font-size: 72px; }
   .tuner { gap: 12px; }
 }
+
+/* Metrónomo */
+.metro {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+.beats { display: flex; gap: 14px; min-height: 22px; }
+.dot { width: 18px; height: 18px; border-radius: 50%; background: var(--line); transition: background 60ms; }
+.dot.on { background: var(--text); }
+.dot.on.accent { background: var(--accent); }
+
+.bpm-line { display: flex; align-items: center; gap: 22px; }
+.bpm-box { display: flex; flex-direction: column; align-items: center; min-width: 3.2ch; }
+.bpm { font-size: 88px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+.bpm-unit { color: var(--muted); font-size: 14px; letter-spacing: .1em; }
+.round {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 26px;
+}
+.bpm-slider { width: 100%; accent-color: var(--accent); }
+.metro-options { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; justify-content: center; color: var(--muted); }
+.metro-options label { display: inline-flex; align-items: center; gap: 8px; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.metro-actions { display: flex; gap: 14px; }
+.tap-btn {
+  min-width: 100px;
+  padding: 14px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-weight: 600;
+  font-size: 17px;
+}
+.tap-btn:active { background: var(--line); }

@@ -2,6 +2,7 @@ import { VERSION } from './version.js';
 import * as settings from './settings.js';
 import { checkForUpdates } from './updater.js';
 import { initTuner } from './tuner.js';
+import { initMetronome } from './metronome.js';
 import { listInputs } from './audio.js';
 
 // --- Separadores ---
@@ -81,8 +82,9 @@ document.addEventListener('audio-permission', refreshInputs);
 navigator.mediaDevices?.addEventListener?.('devicechange', refreshInputs);
 refreshInputs();
 
-// --- Afinador ---
+// --- Afinador e metrónomo ---
 initTuner();
+initMetronome();
 
 // --- Service worker (funcionar offline e atualizações) ---
 if ('serviceWorker' in navigator) {

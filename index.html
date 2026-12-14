@@ -64,9 +64,26 @@
     </section>
 
     <section id="view-metronome" class="view" aria-label="Metrónomo">
-      <div class="placeholder">
-        <div class="note-big">♩</div>
-        <p>O metrónomo chega numa próxima versão.</p>
+      <div class="metro">
+        <div id="beats" class="beats" aria-hidden="true"></div>
+
+        <div class="bpm-line">
+          <button type="button" class="bpm-step round" data-step="-1" aria-label="Menos 1 BPM">−</button>
+          <div class="bpm-box"><span id="bpm" class="bpm">100</span><span class="bpm-unit">BPM</span></div>
+          <button type="button" class="bpm-step round" data-step="1" aria-label="Mais 1 BPM">+</button>
+        </div>
+
+        <input id="bpm-slider" class="bpm-slider" type="range" step="1" aria-label="Andamento (BPM)">
+
+        <div class="metro-options">
+          <label>Compasso <select id="signature" class="tuning-select"></select></label>
+          <label class="check"><input id="accent" type="checkbox"> Acentuar 1.º tempo</label>
+        </div>
+
+        <div class="metro-actions">
+          <button id="btn-tap" type="button" class="tap-btn">Tap</button>
+          <button id="btn-metro" type="button" class="start-btn">Começar</button>
+        </div>
       </div>
     </section>
   </main>
