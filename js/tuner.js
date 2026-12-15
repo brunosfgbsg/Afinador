@@ -5,12 +5,13 @@ import { AudioInput, describeError, unlockAudio } from './audio.js';
 import * as settings from './settings.js';
 import { keepAwake, allowSleep } from './wakelock.js';
 import { Strobe } from './strobe.js';
+import { t, LANG } from './i18n.js';
 
 const IN_TUNE_CENTS = 3;
 const HOLD_MS = 1500; // mantém a última nota visível depois de a corda parar
 
 const $ = (id) => document.getElementById(id);
-const hz = (f) => f.toFixed(1).replace(".", ",");
+const hz = (f) => f.toFixed(1).replace('.', LANG === 'en' ? '.' : ',');
 
 export function initTuner() {
   const els = {
@@ -52,7 +53,7 @@ export function initTuner() {
   const recent = [];
 
   // --- Afinações ---
-  TUNINGS.forEach((t) => els.tuning.add(new Option(t.label, t.id)));
+  TUNINGS.forEach((tu) => els.tuning.add(new Option(t(tu.label), tu.id)));
   els.tuning.value = settings.get('tuning');
   els.tuning.addEventListener('change', () => {
     settings.set('tuning', els.tuning.value);
@@ -65,21 +66,21 @@ export function initTuner() {
   const label = (midi) => noteLabel(midi, settings.get('noteStyle'), settings.get('accidental'));
 
   // --- Capotraste ---
-  els.capo.add(new Option('Sem capo', 0));
-  for (let i = 1; i <= 12; i++) els.capo.add(new Option(`Capo ${i}`, i));
+  els.capo.add(new Option(t('Sem capo'), 0));
+  for (let i = 1; i <= 12; i++) els.capo.add(new Option(t('Capo {n}', { n: i }), i));
   els.capo.value = settings.get('capo');
   els.capo.addEventListener('change', () => settings.set('capo', Number(els.capo.value)));
 
   function renderStrings(active = null) {
-    const t = currentTuning();
-    els.strings.hidden = !t.strings.length;
-    els.capo.hidden = !t.strings.length;
-    els.strings.replaceChildren(...t.midis.map((m, i) => {
+    const tu = currentTuning();
+    els.strings.hidden = !tu.strings.length;
+    els.capo.hidden = !tu.strings.length;
+    els.strings.replaceChildren(...tu.midis.map((m, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'string';
       b.innerHTML = `${label(m)}<sub>${Math.floor(m / 12) - 1}</sub>`;
-      b.title = lockedString === i ? 'Corda fixada (toca para voltar ao automático)' : 'Toca para fixar esta corda';
+      b.title = lockedString === i ? t('Corda fixada (toca para voltar ao automático)') : t('Toca para fixar esta corda');
       b.classList.toggle('locked', lockedString === i);
       b.classList.toggle('active', active === i);
       b.addEventListener('click', () => {
@@ -168,9 +169,9 @@ export function initTuner() {
     try {
       const { sampleRate, label } = await input.start(settings.get('inputId'), 4096, { agc: settings.get('agc'), gainDb: settings.get('gainDb'), channel: settings.get('channel') });
       detector = new YinDetector(sampleRate, input.buffer.length);
-      els.start.textContent = 'Parar';
+      els.start.textContent = t('Parar');
       els.start.classList.add('on');
-      els.message.textContent = label ? `Entrada: ${label}` : '';
+      els.message.textContent = label ? t('Entrada: {name}', { name: label }) : '';
       document.dispatchEvent(new CustomEvent('audio-permission'));
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(frame);
@@ -186,7 +187,7 @@ export function initTuner() {
     cancelAnimationFrame(raf);
     input.stop();
     allowSleep('tuner');
-    els.start.textContent = 'Começar';
+    els.start.textContent = t('Começar');
     els.start.classList.remove('on');
     els.level.style.width = '0%';
     reset();

@@ -2,6 +2,7 @@
 // e, se houver uma mais recente, instala o novo service worker e recarrega.
 
 import { VERSION, REPO } from './version.js';
+import { t } from './i18n.js';
 
 export function parseVersion(tag) {
   const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(String(tag).trim());
@@ -63,21 +64,21 @@ function activateAndReload(sw) {
  */
 export async function checkForUpdates(report) {
   if (!navigator.onLine) {
-    report('Sem ligação à internet. Tenta mais tarde.', 'warn');
+    report(t('Sem ligação à internet. Tenta mais tarde.'), 'warn');
     return;
   }
-  report('A procurar atualizações…');
+  report(t('A procurar atualizações…'));
 
   let remote;
   try {
     remote = await latestRelease();
   } catch (err) {
-    report(`Não foi possível contactar o GitHub (${err.message}).`, 'warn');
+    report(t('Não foi possível contactar o GitHub ({e}).', { e: err.message }), 'warn');
     return;
   }
 
   if (!remote || !isNewer(remote, VERSION)) {
-    report(`Tens a versão mais recente (${VERSION}).`, 'ok');
+    report(t('Tens a versão mais recente ({v}).', { v: VERSION }), 'ok');
     return;
   }
 
@@ -86,7 +87,7 @@ export async function checkForUpdates(report) {
 
 /** Instala a versão nova (service worker) e recarrega a página. */
 export async function applyUpdate(remote, report = () => {}) {
-  report(`Nova versão ${remote} disponível. A atualizar…`);
+  report(t('Nova versão {v} disponível. A atualizar…', { v: remote }));
 
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
   if (!reg) {
@@ -99,7 +100,7 @@ export async function applyUpdate(remote, report = () => {}) {
   if (sw) {
     activateAndReload(sw);
   } else {
-    report(`A versão ${remote} já saiu, mas o site ainda está a ser publicado. Tenta daqui a um ou dois minutos.`, 'warn');
+    report(t('A versão {v} já saiu, mas o site ainda está a ser publicado. Tenta daqui a um ou dois minutos.', { v: remote }), 'warn');
   }
 }
 

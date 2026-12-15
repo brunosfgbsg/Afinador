@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 // Entrada de áudio: microfone embutido ou interface áudio (ex.: Behringer UMC22).
 
 let ctx = null;
@@ -39,7 +40,7 @@ export async function listInputs() {
   const devices = await navigator.mediaDevices.enumerateDevices();
   return devices
     .filter((d) => d.kind === 'audioinput')
-    .map((d, i) => ({ id: d.deviceId, label: d.label || `Entrada ${i + 1}` }));
+    .map((d, i) => ({ id: d.deviceId, label: d.label || t('Entrada {n}', { n: i + 1 }) }));
 }
 
 export class AudioInput {
@@ -62,7 +63,7 @@ export class AudioInput {
   async start(deviceId = '', fftSize = 4096, opts = {}) {
     this.stop();
     if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error('Este browser não permite acesso ao microfone.');
+      throw new Error(t('Este browser não permite acesso ao microfone.'));
     }
     const audio = {
       // Sem cancelamento de eco nem redução de ruído: abafam notas sustentadas.
@@ -94,7 +95,7 @@ export class AudioInput {
     }
     if (ac.state !== 'running') {
       stream.getTracks().forEach((t) => t.stop());
-      const e = new Error('O áudio não arrancou. Toca em "Começar" outra vez.');
+      const e = new Error(t('O áudio não arrancou. Toca em "Começar" outra vez.'));
       e.name = 'AudioSuspended';
       throw e;
     }
@@ -170,12 +171,12 @@ export function describeError(err) {
   switch (err?.name) {
     case 'NotAllowedError':
     case 'SecurityError':
-      return 'Sem permissão para usar o microfone. Autoriza o acesso nas definições do browser e tenta de novo.';
+      return t('Sem permissão para usar o microfone. Autoriza o acesso nas definições do browser e tenta de novo.');
     case 'NotFoundError':
-      return 'Nenhuma entrada de áudio encontrada. Liga um microfone ou interface áudio.';
+      return t('Nenhuma entrada de áudio encontrada. Liga um microfone ou interface áudio.');
     case 'NotReadableError':
-      return 'A entrada de áudio está ocupada por outra app.';
+      return t('A entrada de áudio está ocupada por outra app.');
     default:
-      return err?.message || 'Não foi possível iniciar o áudio.';
+      return err?.message || t('Não foi possível iniciar o áudio.');
   }
 }

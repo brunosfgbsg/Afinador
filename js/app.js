@@ -8,6 +8,9 @@ import { initMetronome } from './metronome.js';
 import { initPiano } from './piano.js';
 import { initIntonation } from './intonation.js';
 import { listInputs } from './audio.js';
+import { t, LANG, translateDom } from './i18n.js';
+
+translateDom();
 
 // --- Separadores ---
 const tabs = document.querySelectorAll('.tab');
@@ -74,7 +77,7 @@ async function refreshInputs() {
   let inputs = [];
   try { inputs = await listInputs(); } catch { /* sem suporte */ }
   const current = settings.get('inputId');
-  inputSelect.replaceChildren(new Option('Por omissão do sistema', ''));
+  inputSelect.replaceChildren(new Option(t('Por omissão do sistema'), ''));
   inputs
     .filter((d) => d.id && d.id !== 'default' && d.id !== 'communications')
     .forEach((d) => inputSelect.add(new Option(d.label, d.id)));
@@ -100,7 +103,7 @@ navigator.mediaDevices?.addEventListener?.('devicechange', refreshInputs);
 refreshInputs();
 
 // --- Preferências simples (selects ligados a uma definição) ---
-[['theme', 'theme'], ['note-style', 'noteStyle'], ['accidental', 'accidental'], ['channel', 'channel']].forEach(([id, key]) => {
+[['theme', 'theme'], ['lang', 'lang'], ['note-style', 'noteStyle'], ['accidental', 'accidental'], ['channel', 'channel']].forEach(([id, key]) => {
   const el = document.getElementById(id);
   el.value = settings.get(key);
   el.addEventListener('change', () => settings.set(key, el.value));
@@ -121,7 +124,11 @@ function applyStage() {
   stageBtn.classList.toggle('active', settings.get('stage'));
 }
 stageBtn.addEventListener('click', () => settings.set('stage', !settings.get('stage')));
-settings.onChange((n) => { if (n === 'theme') applyTheme(); if (n === 'stage') applyStage(); });
+settings.onChange((n) => {
+  if (n === 'theme') applyTheme();
+  if (n === 'stage') applyStage();
+  if (n === 'lang') location.reload();
+});
 applyTheme();
 applyStage();
 
@@ -147,7 +154,7 @@ function showNews(onlyNew = false) {
     const h = document.createElement('h3');
     h.textContent = e.version;
     const ul = document.createElement('ul');
-    e.items.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
+    ((LANG === 'en' && e.en) || e.items).forEach((txt) => { const li = document.createElement('li'); li.textContent = txt; ul.append(li); });
     sec.append(h, ul);
     return sec;
   }));
@@ -176,7 +183,7 @@ async function checkBanner() {
   const remote = await autoCheck();
   if (!remote || sessionStorage.getItem('afinador.dismissed') === remote) return;
   pendingVersion = remote;
-  bannerText.textContent = `Nova versão ${remote} disponível.`;
+  bannerText.textContent = t('Nova versão {v} disponível.', { v: remote });
   banner.hidden = false;
 }
 

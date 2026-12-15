@@ -405,3 +405,4 @@ body.stage .beats { gap: 22px; }
 body.stage .round { width: 72px; height: 72px; font-size: 34px; }
 .top-actions { display: inline-flex; gap: 4px; }
 body.stage .tuner { gap: 8px; }
+.sheet { max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }

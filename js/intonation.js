@@ -3,6 +3,7 @@
 // Se o 12.º traste soar alto, a corda está curta: afastar a sela do braço.
 import { freqToMidi, noteLabel } from './notes.js';
 import * as settings from './settings.js';
+import { t, LANG } from './i18n.js';
 
 const SAMPLES = 24;       // leituras estáveis por passo (~0,4 s)
 const OK_CENTS = 2;
@@ -21,7 +22,7 @@ export function initIntonation() {
   let openCents = 0;
 
   const lab = (m) => `${noteLabel(m, settings.get('noteStyle'), settings.get('accidental'))}${Math.floor(m / 12) - 1}`;
-  const fmt = (c) => `${c >= 0 ? '+' : '−'}${Math.abs(c).toFixed(1).replace('.', ',')} cents`;
+  const fmt = (c) => `${c >= 0 ? '+' : '−'}${Math.abs(c).toFixed(1).replace('.', LANG === 'en' ? '.' : ',')} cents`;
   const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
 
   function setStep(text, progress = 0) {
@@ -35,25 +36,25 @@ export function initIntonation() {
     readings = [];
     els.result.textContent = '';
     els.result.className = 'into-result';
-    setStep('1/2 · Toca a corda solta e deixa soar.');
+    setStep(t('1/2 · Toca a corda solta e deixa soar.'));
   }
 
   function finish(fretCents) {
     state = 'done';
     const diff = fretCents - openCents;
-    setStep('Resultado', 1);
+    setStep(t('Resultado'), 1);
     let advice;
     if (diff > OK_CENTS) {
-      advice = 'O 12.º traste está alto: a corda está curta. Afasta a sela do braço (para trás) e repete.';
+      advice = t('O 12.º traste está alto: a corda está curta. Afasta a sela do braço (para trás) e repete.');
       els.result.classList.add('warn');
     } else if (diff < -OK_CENTS) {
-      advice = 'O 12.º traste está baixo: a corda está comprida. Aproxima a sela do braço (para a frente) e repete.';
+      advice = t('O 12.º traste está baixo: a corda está comprida. Aproxima a sela do braço (para a frente) e repete.');
       els.result.classList.add('warn');
     } else {
-      advice = 'Entoação certa nesta corda.';
+      advice = t('Entoação certa nesta corda.');
       els.result.classList.add('ok');
     }
-    els.result.innerHTML = `Solta (${lab(target)}): ${fmt(openCents)}<br>12.º traste (${lab(target + 12)}): ${fmt(fretCents)}<br><strong>Diferença: ${fmt(diff)}</strong><br>${advice}<br><small>Afina primeiro a corda solta para perto de 0 e confirma que tocas a nota pisada, não o harmónico.</small>`;
+    els.result.innerHTML = `${t('Solta')} (${lab(target)}): ${fmt(openCents)}<br>${t('12.º traste')} (${lab(target + 12)}): ${fmt(fretCents)}<br><strong>${t('Diferença')}: ${fmt(diff)}</strong><br>${advice}<br><small>${t('Afina primeiro a corda solta para perto de 0 e confirma que tocas a nota pisada, não o harmónico.')}</small>`;
   }
 
   document.addEventListener('tuner-pitch', (e) => {
@@ -62,16 +63,16 @@ export function initIntonation() {
     if (state === 'open' && target == null) target = Math.round(midi);
     const want = state === 'open' ? target : target + 12;
     const cents = (midi - want) * 100;
-    if (Math.abs(cents) > 50) { readings = []; setStep(state === 'open' ? '1/2 · Toca a corda solta e deixa soar.' : `2/2 · Agora toca ${lab(target + 12)} no 12.º traste da mesma corda.`, 0); return; }
+    if (Math.abs(cents) > 50) { readings = []; setStep(state === 'open' ? t('1/2 · Toca a corda solta e deixa soar.') : t('2/2 · Agora toca {n} no 12.º traste da mesma corda.', { n: lab(target + 12) }), 0); return; }
     readings.push(cents);
-    setStep(state === 'open' ? `1/2 · A medir ${lab(target)}…` : `2/2 · A medir ${lab(target + 12)}…`, readings.length / SAMPLES);
+    setStep(state === 'open' ? t('1/2 · A medir {n}…', { n: lab(target) }) : t('2/2 · A medir {n}…', { n: lab(target + 12) }), readings.length / SAMPLES);
     if (readings.length >= SAMPLES) {
       const m = median(readings);
       readings = [];
       if (state === 'open') {
         openCents = m;
         state = 'fret12';
-        setStep(`2/2 · Agora toca ${lab(target + 12)} no 12.º traste da mesma corda.`, 0);
+        setStep(t('2/2 · Agora toca {n} no 12.º traste da mesma corda.', { n: lab(target + 12) }), 0);
       } else {
         finish(m);
       }

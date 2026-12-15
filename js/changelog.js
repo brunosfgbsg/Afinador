@@ -1,7 +1,15 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.1.5',
+    en: ["The app is now available in English and Portuguese (Settings → Language). By default it follows the device language."],
+    items: [
+      'A app está agora em português e inglês (Definições → Idioma). Por omissão segue o idioma do aparelho.',
+    ],
+  },
+  {
     version: 'v0.1.4',
+    en: ["Stage mode (button next to Settings, or the P key): just the note, cents and needle, really big. On the metronome, just the BPM and beats.", "High-contrast light theme for sunlight (Settings → Theme), or automatic from the system."],
     items: [
       'Modo palco (botão ao lado das Definições, ou tecla P): só a nota, os cents e o ponteiro, em ponto grande. No metrónomo, só o BPM e os tempos.',
       'Tema claro de alto contraste para usar ao sol (Definições → Tema), ou automático conforme o sistema.',
@@ -9,12 +17,14 @@ export const CHANGELOG = [
   },
   {
     version: 'v0.1.3',
+    en: ["Intonation mode: play the open string, then the 12th fret; the app measures the difference and tells you which way to move the bridge saddle."],
     items: [
       'Modo entoação: toca a corda solta e depois o 12.º traste; a app mede a diferença e diz para que lado mover a sela da ponte.',
     ],
   },
   {
     version: 'v0.1.2',
+    en: ["Piano on the tuner screen: tap a key to hear the reference note and tune by ear.", "Drone: with the option on, the note keeps sounding until you tap the key again.", "Pick the octave with the arrows (C1 to C7)."],
     items: [
       'Piano no ecrã do afinador: toca numa tecla para ouvir a nota de referência e afinar de ouvido.',
       'Drone: com a opção ligada, a nota fica a soar até tocares de novo na tecla.',
@@ -23,6 +33,7 @@ export const CHANGELOG = [
   },
   {
     version: 'v0.1.1',
+    en: ["Metronome: subdivisions (eighths, triplets, sixteenths).", "Metronome: click, woodblock or hi-hat sounds.", "Metronome: screen flash on beat 1 (optional).", "Tempo training: raises the BPM every X bars and/or mutes random bars.", "On small screens the page now scrolls."],
     items: [
       'Metrónomo: subdivisões (colcheias, tercinas, semicolcheias).',
       'Metrónomo: sons de clique, madeira ou chimbal.',
@@ -33,6 +44,7 @@ export const CHANGELOG = [
   },
   {
     version: 'v0.1.0',
+    en: ["Strobe mode in the tuner: bands slide right when sharp, left when flat, and stop when in tune. Shows deviations under 1 cent.", "Choose Needle or Strobe below the note."],
     items: [
       'Modo strobe no afinador: as faixas deslizam para a direita se a nota estiver alta, para a esquerda se estiver baixa, e param quando está afinada. Mostra desvios de menos de 1 cent.',
       'Escolhe entre Ponteiro e Strobe por baixo da nota.',
@@ -40,6 +52,7 @@ export const CHANGELOG = [
   },
   {
     version: 'v0.0.9',
+    en: ["Note names in Do-Re-Mi (optional) and sharps or flats.", "Capo: pick the fret and the tuner adjusts the string notes.", "Input channel: use only input 1 or 2 of an interface (e.g. UMC22)."],
     items: [
       'Nomes das notas em Dó-Ré-Mi (opcional) e escolha entre sustenidos e bemóis.',
       'Capotraste: escolhe a casa e o afinador ajusta as notas das cordas.',
@@ -48,17 +61,25 @@ export const CHANGELOG = [
   },
   {
     version: 'v0.0.8',
+    en: ["Automatic notice when a new version is available, when you open the app.", "What's new screen after updating (and in Settings).", "Keyboard shortcuts on Mac: space to start/stop, arrows for BPM, T for tap, 1 and 2 to switch tabs."],
     items: [
       'Aviso automático quando há uma versão nova, ao abrir a app.',
       'Ecrã de Novidades depois de atualizar (e nas Definições).',
       'Atalhos de teclado no Mac: espaço para começar/parar, setas para o BPM, T para tap, 1 e 2 para mudar de separador.',
     ],
   },
-  { version: 'v0.0.7', items: ['O ecrã já não apaga com o afinador ou o metrónomo ligados.'] },
-  { version: 'v0.0.6', items: ['Ganho de entrada ajustável até +48 dB.', 'Deteção mais sensível.'] },
-  { version: 'v0.0.5', items: ['Ganho automático do microfone e filtros de ruído.'] },
-  { version: 'v0.0.4', items: ['Correção do afinador no iPhone e iPad.', 'Barra de nível de entrada.'] },
-  { version: 'v0.0.3', items: ['Metrónomo: BPM, compasso, acento no 1.º tempo e tap tempo.'] },
-  { version: 'v0.0.2', items: ['Afinador: guitarra, baixo 4/5 cordas, Drop D e cromático.'] },
-  { version: 'v0.0.1', items: ['Primeira versão.'] },
+  { version: 'v0.0.7',
+    en: ["The screen no longer turns off while the tuner or metronome is running."], items: ['O ecrã já não apaga com o afinador ou o metrónomo ligados.'] },
+  { version: 'v0.0.6',
+    en: ["Adjustable input gain up to +48 dB.", "More sensitive detection."], items: ['Ganho de entrada ajustável até +48 dB.', 'Deteção mais sensível.'] },
+  { version: 'v0.0.5',
+    en: ["Microphone auto gain and noise filters."], items: ['Ganho automático do microfone e filtros de ruído.'] },
+  { version: 'v0.0.4',
+    en: ["Tuner fix for iPhone and iPad.", "Input level bar."], items: ['Correção do afinador no iPhone e iPad.', 'Barra de nível de entrada.'] },
+  { version: 'v0.0.3',
+    en: ["Metronome: BPM, time signature, beat 1 accent and tap tempo."], items: ['Metrónomo: BPM, compasso, acento no 1.º tempo e tap tempo.'] },
+  { version: 'v0.0.2',
+    en: ["Tuner: guitar, 4/5-string bass, Drop D and chromatic."], items: ['Afinador: guitarra, baixo 4/5 cordas, Drop D e cromático.'] },
+  { version: 'v0.0.1',
+    en: ["First version."], items: ['Primeira versão.'] },
 ];

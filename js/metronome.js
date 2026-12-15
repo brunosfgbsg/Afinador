@@ -3,6 +3,7 @@
 import { getContext, unlockAudio } from './audio.js';
 import * as settings from './settings.js';
 import { keepAwake, allowSleep } from './wakelock.js';
+import { t } from './i18n.js';
 
 export const BPM_MIN = 30;
 export const BPM_MAX = 250;
@@ -139,7 +140,7 @@ export function initMetronome() {
         d.classList.toggle('accent', i === current.beat && i === 0 && settings.get('accent'));
         d.classList.toggle('muted', current.muted);
       });
-      els.barInfo.textContent = `Compasso ${current.bar}${current.muted ? ' · silêncio' : ''}`;
+      els.barInfo.textContent = t('Compasso {n}', { n: current.bar }) + (current.muted ? t(' · silêncio') : '');
       if (current.beat === 0 && settings.get('flash') && !current.muted) {
         els.flash.classList.remove('go');
         void els.flash.offsetWidth; // reinicia a animação
@@ -179,7 +180,7 @@ export function initMetronome() {
     scheduler();
     timer = setInterval(scheduler, LOOKAHEAD_MS);
     raf = requestAnimationFrame(draw);
-    els.start.textContent = 'Parar';
+    els.start.textContent = t('Parar');
     els.start.classList.add('on');
   }
 
@@ -194,7 +195,7 @@ export function initMetronome() {
     }
     [...els.dots.children].forEach((d) => d.classList.remove('on', 'accent', 'muted'));
     els.barInfo.textContent = '';
-    els.start.textContent = 'Começar';
+    els.start.textContent = t('Começar');
     els.start.classList.remove('on');
   }
 
