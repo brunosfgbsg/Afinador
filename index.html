@@ -89,7 +89,7 @@
             <p id="into-result" class="into-result"></p>
             <button type="button" id="into-restart" class="text-btn">Recomeçar</button>
           </div>
-          <button id="btn-start" class="start-btn" type="button">Começar</button>
+          <button id="btn-start" class="mic-btn" type="button">A ligar…</button>
           <p id="tuner-message" class="tuner-message" role="status" aria-live="polite"></p>
           <p class="muted small">Lá = <span class="a4-label">440</span> Hz</p>
           <div class="piano-box">
@@ -257,6 +257,13 @@
       </div>
     </form>
   </dialog>
+
+  <div id="tap-hint" class="tap-hint" hidden>
+    <div class="tap-hint-box">
+      <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+      <p>Toca em qualquer sítio para afinar</p>
+    </div>
+  </div>
 
   <dialog id="news" aria-labelledby="news-title">
     <form method="dialog" class="sheet">

@@ -25,6 +25,7 @@ export function initTuner() {
     needle: $('needle'),
     gauge: $('gauge'),
     start: $('btn-start'),
+    tapHint: $('tap-hint'),
     message: $('tuner-message'),
     view: $('view-tuner'),
     level: $('level'),
@@ -162,24 +163,58 @@ export function initTuner() {
     }
   }
 
+  // O afinador liga-se sozinho. "wanted" = o utilizador não o pôs em pausa.
+  let wanted = true;
+  let starting = false;
+  const tunerVisible = () => !document.hidden && els.view.classList.contains('active');
+
+  function renderIndicator() {
+    const on = input.running;
+    els.start.classList.toggle('on', on);
+    els.start.classList.toggle('paused', !on && !wanted);
+    els.start.textContent = on ? t('A ouvir') : wanted ? t('A ligar…') : t('Em pausa · toca para retomar');
+    els.start.title = on ? t('Toca para pausar') : '';
+  }
+
+  function showTapHint(show) {
+    els.tapHint.hidden = !show;
+    if (show) {
+      // Qualquer toque no ecrã arranca o áudio (o Safari exige um toque).
+      document.addEventListener('pointerdown', onAnyTap, { capture: true, once: true });
+    }
+  }
+
+  function onAnyTap() {
+    if (!wanted || !tunerVisible() || input.running) { els.tapHint.hidden = true; return; }
+    unlockAudio(); // síncrono, dentro do toque
+    start();
+  }
+
   async function start() {
+    if (starting) return;
+    starting = true;
     keepAwake('tuner');
     els.message.textContent = '';
-    els.start.disabled = true;
     try {
       const { sampleRate, label } = await input.start(settings.get('inputId'), 4096, { agc: settings.get('agc'), gainDb: settings.get('gainDb'), channel: settings.get('channel') });
       detector = new YinDetector(sampleRate, input.buffer.length);
-      els.start.textContent = t('Parar');
-      els.start.classList.add('on');
+      showTapHint(false);
       els.message.textContent = label ? t('Entrada: {name}', { name: label }) : '';
       document.dispatchEvent(new CustomEvent('audio-permission'));
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(frame);
+      // Se entretanto mudou de separador ou ficou em segundo plano, pára.
+      if (!tunerVisible()) stop();
     } catch (err) {
       allowSleep('tuner');
-      els.message.textContent = describeError(err);
+      if (err?.name === 'AudioSuspended') {
+        showTapHint(true);
+      } else {
+        els.message.textContent = describeError(err);
+      }
     } finally {
-      els.start.disabled = false;
+      starting = false;
+      renderIndicator();
     }
   }
 
@@ -187,23 +222,32 @@ export function initTuner() {
     cancelAnimationFrame(raf);
     input.stop();
     allowSleep('tuner');
-    els.start.textContent = t('Começar');
-    els.start.classList.remove('on');
     els.level.style.width = '0%';
     reset();
+    renderIndicator();
   }
 
+  // O indicador serve para pausar e retomar.
   els.start.addEventListener('click', () => {
-    if (input.running) { stop(); return; }
+    if (input.running) { wanted = false; stop(); return; }
+    wanted = true;
     unlockAudio(); // tem de ser síncrono, dentro do toque (iPhone/iPad)
     start();
   });
 
+  // Separadores: liga no Afinador, desliga no Metrónomo.
+  document.addEventListener('tab-change', () => {
+    if (tunerVisible()) {
+      if (wanted && !input.running) { unlockAudio(); start(); }
+    } else if (input.running) {
+      stop();
+    }
+  });
+
   // Poupa bateria: liberta o microfone quando a app fica em segundo plano.
-  let resumeOnShow = false;
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && input.running) { resumeOnShow = true; stop(); }
-    else if (!document.hidden && resumeOnShow) { resumeOnShow = false; start(); }
+    if (document.hidden && input.running) stop();
+    else if (tunerVisible() && wanted && !input.running) start();
   });
 
   // Trocar de entrada nas Definições reinicia o áudio.
@@ -215,6 +259,9 @@ export function initTuner() {
 
   renderStrings();
   reset();
+  renderIndicator();
+  // Tenta arrancar logo ao abrir (no Mac costuma dar; no iPhone pede um toque).
+  if (tunerVisible()) start();
 
   return { stop, isRunning: () => input.running };
 }

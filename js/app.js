@@ -20,6 +20,7 @@ tabs.forEach((tab) => {
     document.querySelectorAll('.view').forEach((v) => {
       v.classList.toggle('active', v.id === tab.dataset.view);
     });
+    document.dispatchEvent(new CustomEvent('tab-change', { detail: tab.dataset.view }));
   });
 });
 

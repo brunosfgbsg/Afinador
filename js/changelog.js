@@ -1,6 +1,15 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.1.7',
+    en: ['The tuner starts by itself: no more Start button. If the browser asks for it, one tap anywhere on the screen is enough.', 'It pauses on its own when you go to the Metronome or leave the app, and resumes when you come back.', 'A small indicator shows when the mic is listening; tap it to pause or resume.'],
+    items: [
+      'O afinador liga-se sozinho: já não há botão Começar. Se o browser pedir, basta um toque em qualquer sítio do ecrã.',
+      'Pausa sozinho quando vais para o Metrónomo ou sais da app, e volta quando regressas.',
+      'Um pequeno indicador mostra quando o microfone está a ouvir; toca nele para pausar ou retomar.',
+    ],
+  },
+  {
     version: 'v0.1.6',
     en: ['Fix: after playing the piano or the metronome, the tuner could fail to start on iPhone/iPad ("AudioSession category is not compatible").', 'New layout: on a landscape iPad and on the Mac the screen is split in two columns; on a portrait iPad everything is bigger; the piano shows more octaves on wide screens.', 'Better use of height on iPhone.'],
     items: [

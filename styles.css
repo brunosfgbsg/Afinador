@@ -491,3 +491,24 @@ body.stage .tuner { gap: 8px; }
   .note { font-size: clamp(90px, 11vh, 200px); }
   .tuner { gap: 16px; }
 }
+
+/* Indicador do microfone (substitui o botão Começar) */
+.mic-btn {
+  order: 6;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 16px; font-size: 14px; color: var(--muted);
+}
+.mic-btn::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.mic-btn.on { color: var(--text); }
+.mic-btn.on::before { background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); animation: pulse 1.6s ease-in-out infinite; }
+.mic-btn.paused::before { background: var(--warn); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 5%, transparent); } }
+body.stage .tuner-side .mic-btn { display: inline-flex; }
+
+/* Aviso "toca para afinar" */
+.tap-hint { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.tap-hint[hidden] { display: none; }
+.tap-hint-box { text-align: center; background: var(--panel); border: 1px solid var(--accent); border-radius: 18px; padding: 22px 28px; color: var(--accent); }
+.tap-hint-box p { margin: 8px 0 0; font-size: 18px; font-weight: 600; color: var(--text); }
+.tap-hint { pointer-events: none; }
