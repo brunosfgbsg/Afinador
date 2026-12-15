@@ -18,9 +18,14 @@
 <body>
   <header class="topbar">
     <h1>Afinador</h1>
+    <span class="top-actions">
+    <button id="btn-stage" class="icon-btn stage-btn" aria-label="Modo palco" title="Modo palco">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 0h2v6h-6v-2h4v-4z"/></svg>
+    </button>
     <button id="btn-settings" class="icon-btn" aria-label="Definições" title="Definições">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
     </button>
+    </span>
   </header>
 
   <div id="flash" class="flash" aria-hidden="true"></div>
@@ -188,6 +193,14 @@
       </div>
 
       <div class="group">
+        <label class="row" for="theme">
+          <span>Tema</span>
+          <select id="theme" class="input-select">
+            <option value="auto">Automático (do sistema)</option>
+            <option value="dark">Escuro</option>
+            <option value="light">Claro (alto contraste)</option>
+          </select>
+        </label>
         <label class="row" for="note-style">
           <span>Nomes das notas</span>
           <select id="note-style" class="input-select">

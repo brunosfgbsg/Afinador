@@ -1,6 +1,13 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.1.4',
+    items: [
+      'Modo palco (botão ao lado das Definições, ou tecla P): só a nota, os cents e o ponteiro, em ponto grande. No metrónomo, só o BPM e os tempos.',
+      'Tema claro de alto contraste para usar ao sol (Definições → Tema), ou automático conforme o sistema.',
+    ],
+  },
+  {
     version: 'v0.1.3',
     items: [
       'Modo entoação: toca a corda solta e depois o 12.º traste; a app mede a diferença e diz para que lado mover a sela da ponte.',

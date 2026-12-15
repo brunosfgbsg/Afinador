@@ -6,6 +6,9 @@
   --muted: #8b95a3;
   --accent: #3ddc84;
   --warn: #ffb020;
+  --on-accent: #06210f;
+  --banner-bg: #16331f;
+  --banner-line: #2c6b42;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   color-scheme: dark;
@@ -211,7 +214,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   border-radius: 999px;
   border: 0;
   background: var(--accent);
-  color: #06210f;
+  color: var(--on-accent);
   font-weight: 600;
   font-size: 17px;
 }
@@ -280,12 +283,12 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .banner {
   display: flex; align-items: center; gap: 10px;
   margin: 0 12px; padding: 10px 12px;
-  background: #16331f; border: 1px solid #2c6b42; border-radius: 12px;
+  background: var(--banner-bg); border: 1px solid var(--banner-line); border-radius: 12px;
   font-size: 15px;
 }
 .banner[hidden] { display: none; }
 .banner span { flex: 1; }
-.banner-btn { background: var(--accent); color: #06210f; border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 600; }
+.banner-btn { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 600; }
 .banner-x { background: none; border: 0; color: var(--muted); padding: 4px 6px; }
 
 /* Novidades */
@@ -352,7 +355,7 @@ main { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   background: #1a1d22; border-radius: 0 0 4px 4px; z-index: 1;
   box-shadow: inset 0 -3px 0 #333;
 }
-.key.hit.white, .key.held.white { background: var(--accent); color: #06210f; }
+.key.hit.white, .key.held.white { background: var(--accent); color: var(--on-accent); }
 .key.hit.black, .key.held.black { background: var(--accent); }
 
 /* Entoação */
@@ -368,3 +371,37 @@ main { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .into-result { font-size: 14px; color: var(--muted); margin: 10px 0 4px; line-height: 1.5; }
 .into-result.ok strong { color: var(--accent); }
 .into-result.warn strong { color: var(--warn); }
+
+/* Modo claro (bom ao sol): alto contraste */
+:root[data-theme="light"] {
+  --bg: #f5f7fa;
+  --panel: #ffffff;
+  --line: #cfd6df;
+  --text: #0b0d10;
+  --muted: #4a5361;
+  --accent: #0a8f4a;
+  --warn: #b56200;
+  --on-accent: #ffffff;
+  --banner-bg: #e4f6ea;
+  --banner-line: #8fd3a9;
+  color-scheme: light;
+}
+:root[data-theme="light"] dialog::backdrop { background: rgba(0, 0, 0, .3); }
+
+/* Modo palco: só o essencial, em ponto grande */
+.stage-btn.active { color: var(--accent); }
+body.stage .tuner-top, body.stage .display-row, body.stage .piano-box, body.stage .tuner .small,
+body.stage .tuner-message, body.stage .intonation, body.stage .freq, body.stage .level,
+body.stage .metro-options, body.stage .trainer, body.stage .bpm-slider, body.stage .bar-info { display: none !important; }
+body.stage .note { font-size: min(38vw, 26vh); font-weight: 400; }
+body.stage .octave { font-size: min(10vw, 9vh); }
+body.stage .cents { font-size: min(9vw, 7vh); font-weight: 600; }
+body.stage .strings .string { font-size: 22px; min-width: 52px; padding: 12px 8px; }
+body.stage .gauge, body.stage .strobe { max-width: min(560px, 55vh); }
+body.stage .needle line { stroke-width: 6; }
+body.stage .bpm { font-size: min(34vw, 30vh); font-weight: 400; }
+body.stage .dot { width: 34px; height: 34px; }
+body.stage .beats { gap: 22px; }
+body.stage .round { width: 72px; height: 72px; font-size: 34px; }
+.top-actions { display: inline-flex; gap: 4px; }
+body.stage .tuner { gap: 8px; }

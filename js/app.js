@@ -100,11 +100,30 @@ navigator.mediaDevices?.addEventListener?.('devicechange', refreshInputs);
 refreshInputs();
 
 // --- Preferências simples (selects ligados a uma definição) ---
-[['note-style', 'noteStyle'], ['accidental', 'accidental'], ['channel', 'channel']].forEach(([id, key]) => {
+[['theme', 'theme'], ['note-style', 'noteStyle'], ['accidental', 'accidental'], ['channel', 'channel']].forEach(([id, key]) => {
   const el = document.getElementById(id);
   el.value = settings.get(key);
   el.addEventListener('change', () => settings.set(key, el.value));
 });
+
+// --- Tema e modo palco ---
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  const t = settings.get('theme');
+  const theme = t === 'auto' ? (darkQuery.matches ? 'dark' : 'light') : t;
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name=theme-color]').content = theme === 'light' ? '#f5f7fa' : '#111418';
+}
+darkQuery.addEventListener?.('change', applyTheme);
+const stageBtn = document.getElementById('btn-stage');
+function applyStage() {
+  document.body.classList.toggle('stage', settings.get('stage'));
+  stageBtn.classList.toggle('active', settings.get('stage'));
+}
+stageBtn.addEventListener('click', () => settings.set('stage', !settings.get('stage')));
+settings.onChange((n) => { if (n === 'theme') applyTheme(); if (n === 'stage') applyStage(); });
+applyTheme();
+applyStage();
 
 // --- Afinador e metrónomo ---
 initTuner();

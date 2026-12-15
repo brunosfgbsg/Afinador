@@ -2,6 +2,7 @@
 //   Espaço  começar/parar o separador atual
 //   ← / →   BPM −1 / +1     ↓ / ↑  BPM −5 / +5
 //   T       tap tempo        1 / 2  Afinador / Metrónomo
+//   P       modo palco
 import * as settings from './settings.js';
 import { clampBpm } from './metronome.js';
 
@@ -27,6 +28,7 @@ export function initShortcuts() {
       case 'ArrowUp': if (metro) { e.preventDefault(); bpm(5); } break;
       case 'ArrowDown': if (metro) { e.preventDefault(); bpm(-5); } break;
       case 't': case 'T': if (metro) document.getElementById('btn-tap').click(); break;
+      case 'p': case 'P': document.getElementById('btn-stage').click(); break;
       case '1': document.querySelector('.tab[data-view="view-tuner"]').click(); break;
       case '2': document.querySelector('.tab[data-view="view-metronome"]').click(); break;
       default:
