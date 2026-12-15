@@ -5,6 +5,7 @@ import { CHANGELOG } from './changelog.js';
 import { initShortcuts } from './shortcuts.js';
 import { initTuner } from './tuner.js';
 import { initMetronome } from './metronome.js';
+import { initPiano } from './piano.js';
 import { listInputs } from './audio.js';
 
 // --- Separadores ---
@@ -107,6 +108,7 @@ refreshInputs();
 // --- Afinador e metrónomo ---
 initTuner();
 initMetronome();
+initPiano();
 
 // --- Novidades ---
 const newsDialog = document.getElementById('news');

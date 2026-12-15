@@ -1,6 +1,14 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.1.2',
+    items: [
+      'Piano no ecrã do afinador: toca numa tecla para ouvir a nota de referência e afinar de ouvido.',
+      'Drone: com a opção ligada, a nota fica a soar até tocares de novo na tecla.',
+      'Escolhe a oitava com as setas (do C1 ao C7).',
+    ],
+  },
+  {
     version: 'v0.1.1',
     items: [
       'Metrónomo: subdivisões (colcheias, tercinas, semicolcheias).',

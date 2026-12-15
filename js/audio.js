@@ -1,6 +1,8 @@
 // Entrada de áudio: microfone embutido ou interface áudio (ex.: Behringer UMC22).
 
 let ctx = null;
+let micCount = 0;
+export const isMicActive = () => micCount > 0;
 
 export const dbToGain = (db) => 10 ** (db / 20);
 export const GAIN_MIN_DB = 0;
@@ -98,6 +100,7 @@ export class AudioInput {
     }
 
     this.stream = stream;
+    micCount++;
     this.source = ac.createMediaStreamSource(stream);
     this.analyser = ac.createAnalyser();
     this.analyser.fftSize = fftSize;
@@ -148,6 +151,7 @@ export class AudioInput {
   }
 
   stop() {
+    if (this.stream) micCount = Math.max(0, micCount - 1);
     this.stream?.getTracks().forEach((t) => t.stop());
     this.source?.disconnect();
     this.analyser?.disconnect();
