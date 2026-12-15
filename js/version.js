@@ -1,5 +1,5 @@
 // Versão atual da app. Atualizada por tools/bump.mjs; não editar à mão.
-export const VERSION = 'v0.1.0';
+export const VERSION = 'v0.1.1';
 
 // Repositório no GitHub onde estão as releases (owner/repo).
 export const REPO = 'brunosfgbsg/Afinador';

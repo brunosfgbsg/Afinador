@@ -23,6 +23,8 @@
     </button>
   </header>
 
+  <div id="flash" class="flash" aria-hidden="true"></div>
+
   <div id="update-banner" class="banner" hidden role="status">
     <span id="update-banner-text"></span>
     <button type="button" id="update-banner-go" class="banner-btn">Atualizar</button>
@@ -91,15 +93,47 @@
 
         <input id="bpm-slider" class="bpm-slider" type="range" step="1" aria-label="Andamento (BPM)">
 
-        <div class="metro-options">
-          <label>Compasso <select id="signature" class="tuning-select"></select></label>
-          <label class="check"><input id="accent" type="checkbox"> Acentuar 1.º tempo</label>
-        </div>
-
         <div class="metro-actions">
           <button id="btn-tap" type="button" class="tap-btn">Tap</button>
           <button id="btn-metro" type="button" class="start-btn">Começar</button>
         </div>
+        <div id="bar-info" class="bar-info" aria-live="off"></div>
+
+        <div class="metro-options">
+          <label>Compasso <select id="signature" class="tuning-select"></select></label>
+          <label>Subdivisão
+            <select class="tuning-select" data-setting="subdivision">
+              <option value="1">♩ Semínimas</option>
+              <option value="2">♫ Colcheias</option>
+              <option value="3">Tercinas</option>
+              <option value="4">♬ Semicolcheias</option>
+            </select>
+          </label>
+          <label>Som
+            <select class="tuning-select" data-setting="sound">
+              <option value="click">Clique</option>
+              <option value="wood">Madeira</option>
+              <option value="hihat">Chimbal</option>
+            </select>
+          </label>
+          <label class="check"><input id="accent" type="checkbox"> Acentuar 1.º tempo</label>
+          <label class="check"><input type="checkbox" data-setting="flash"> Flash no 1.º tempo</label>
+        </div>
+
+        <details class="trainer">
+          <summary>Treino de tempo</summary>
+          <label class="check"><input type="checkbox" data-setting="rampOn"> Subir o BPM</label>
+          <div class="trainer-row">
+            +<input type="number" min="1" max="50" data-setting="rampStep"> BPM a cada
+            <input type="number" min="1" max="64" data-setting="rampBars"> compassos, até
+            <input type="number" min="30" max="250" data-setting="rampMax"> BPM
+          </div>
+          <label class="check"><input type="checkbox" data-setting="muteOn"> Compassos em silêncio ao acaso</label>
+          <div class="trainer-row">
+            <input type="number" min="5" max="90" data-setting="mutePct"> % dos compassos ficam em silêncio
+          </div>
+        </details>
+
       </div>
     </section>
   </main>

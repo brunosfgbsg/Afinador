@@ -304,3 +304,26 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .segmented { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
 .segmented button { background: none; border: 0; padding: 6px 14px; border-radius: 8px; color: var(--muted); font-size: 14px; }
 .segmented button.active { background: var(--line); color: var(--text); }
+
+/* Metrónomo: extras */
+.dot.on.muted { background: transparent; box-shadow: inset 0 0 0 2px var(--muted); }
+.trainer { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; color: var(--muted); }
+.trainer summary { cursor: pointer; color: var(--text); font-weight: 500; }
+.trainer .check { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; color: var(--text); }
+.trainer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; padding-left: 28px; }
+.trainer-row input, .trainer input[type=number] {
+  width: 3.6em; font: inherit; text-align: center; color: var(--text);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px;
+  -webkit-user-select: text; user-select: text;
+}
+.bar-info { min-height: 20px; color: var(--muted); font-size: 14px; }
+.flash { position: fixed; inset: 0; background: var(--accent); opacity: 0; pointer-events: none; z-index: 50; }
+.flash.go { animation: flash 160ms ease-out; }
+@keyframes flash { from { opacity: .55; } to { opacity: 0; } }
+.metro { gap: 18px; }
+
+/* Conteúdo mais alto que o ecrã: rola dentro da área principal */
+body { height: 100dvh; }
+main { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.view.active { align-items: safe center; }
+.view > * { margin: auto 0; }

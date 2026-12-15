@@ -1,6 +1,16 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.1.1',
+    items: [
+      'Metrónomo: subdivisões (colcheias, tercinas, semicolcheias).',
+      'Metrónomo: sons de clique, madeira ou chimbal.',
+      'Metrónomo: flash do ecrã no 1.º tempo (opcional).',
+      'Treino de tempo: sobe o BPM sozinho a cada X compassos e/ou silencia compassos ao acaso.',
+      'Em ecrãs pequenos, a página agora rola.',
+    ],
+  },
+  {
     version: 'v0.1.0',
     items: [
       'Modo strobe no afinador: as faixas deslizam para a direita se a nota estiver alta, para a esquerda se estiver baixa, e param quando está afinada. Mostra desvios de menos de 1 cent.',
