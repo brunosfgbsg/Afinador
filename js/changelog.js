@@ -1,6 +1,13 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.1.0',
+    items: [
+      'Modo strobe no afinador: as faixas deslizam para a direita se a nota estiver alta, para a esquerda se estiver baixa, e param quando está afinada. Mostra desvios de menos de 1 cent.',
+      'Escolhe entre Ponteiro e Strobe por baixo da nota.',
+    ],
+  },
+  {
     version: 'v0.0.9',
     items: [
       'Nomes das notas em Dó-Ré-Mi (opcional) e escolha entre sustenidos e bemóis.',

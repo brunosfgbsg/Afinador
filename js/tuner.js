@@ -4,6 +4,7 @@ import { TUNINGS, getTuning, analyse, noteLabel } from './notes.js';
 import { AudioInput, describeError, unlockAudio } from './audio.js';
 import * as settings from './settings.js';
 import { keepAwake, allowSleep } from './wakelock.js';
+import { Strobe } from './strobe.js';
 
 const IN_TUNE_CENTS = 3;
 const HOLD_MS = 1500; // mantém a última nota visível depois de a corda parar
@@ -26,7 +27,21 @@ export function initTuner() {
     message: $('tuner-message'),
     view: $('view-tuner'),
     level: $('level'),
+    strobeCanvas: $('strobe'),
+    displayBtns: document.querySelectorAll('.display-btn'),
   };
+
+  // --- Ponteiro ou strobe ---
+  const strobe = new Strobe(els.strobeCanvas);
+  function renderDisplay() {
+    const mode = settings.get('display');
+    els.view.dataset.display = mode;
+    els.displayBtns.forEach((b) => b.classList.toggle('active', b.dataset.display === mode));
+    if (mode === 'strobe') strobe.update(null, false);
+  }
+  els.displayBtns.forEach((b) => b.addEventListener('click', () => settings.set('display', b.dataset.display)));
+  settings.onChange((n) => { if (n === 'display') renderDisplay(); });
+  renderDisplay();
 
   const input = new AudioInput();
   let detector = null;
@@ -86,6 +101,7 @@ export function initTuner() {
     els.freq.textContent = '';
     els.view.classList.remove('in-tune', 'detected');
     setNeedle(0, false);
+    strobe.update(null, false);
     setActiveString(null);
     recent.length = 0;
   }
@@ -135,9 +151,12 @@ export function initTuner() {
       els.view.classList.add('detected');
       els.view.classList.toggle('in-tune', Math.abs(smoothCents) <= IN_TUNE_CENTS);
       setNeedle(smoothCents);
+      if (settings.get('display') === 'strobe') strobe.update(a.cents, Math.abs(smoothCents) <= IN_TUNE_CENTS);
       setActiveString(a.stringIndex);
     } else if (now - lastHit > HOLD_MS && els.view.classList.contains('detected')) {
       reset();
+    } else if (settings.get('display') === 'strobe' && now - lastHit > 150) {
+      strobe.update(null, false);
     }
   }
 

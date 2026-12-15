@@ -40,6 +40,7 @@
         <div id="strings" class="strings" aria-label="Cordas"></div>
 
         <div class="readout">
+          <canvas id="strobe" class="strobe" aria-hidden="true"></canvas>
           <svg id="gauge" class="gauge" viewBox="-110 -110 220 130" aria-hidden="true">
             <path class="gauge-arc" d="M -95.3 -55 A 110 110 0 0 1 95.3 -55"/>
             <path class="gauge-zone" d="M -6.9 -109.78 A 110 110 0 0 1 6.9 -109.78"/>
@@ -65,6 +66,11 @@
           <div id="cents" class="cents"></div>
           <div id="freq" class="freq"></div>
           <div class="level" title="Nível de entrada"><div id="level" class="level-bar"></div></div>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Visualização">
+          <button type="button" class="display-btn" data-display="needle">Ponteiro</button>
+          <button type="button" class="display-btn" data-display="strobe">Strobe</button>
         </div>
 
         <button id="btn-start" class="start-btn" type="button">Começar</button>
