@@ -121,6 +121,7 @@ export function initTuner() {
 
   function frame() {
     raf = requestAnimationFrame(frame);
+    if (!input.running || !input.analyser) return;
     const now = performance.now();
     const buf = input.read();
 
@@ -193,6 +194,7 @@ export function initTuner() {
   async function start() {
     if (starting) return;
     starting = true;
+    cancelAnimationFrame(raf);
     keepAwake('tuner');
     els.message.textContent = '';
     try {
@@ -218,9 +220,10 @@ export function initTuner() {
     }
   }
 
+  // Pausa (mantém o microfone, para o browser não voltar a pedir autorização).
   function stop() {
     cancelAnimationFrame(raf);
-    input.stop();
+    input.pause();
     allowSleep('tuner');
     els.level.style.width = '0%';
     reset();
@@ -245,9 +248,16 @@ export function initTuner() {
   });
 
   // Poupa bateria: liberta o microfone quando a app fica em segundo plano.
+  // Em segundo plano mais de 1 minuto: larga mesmo o microfone.
+  let releaseTimer = 0;
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && input.running) stop();
-    else if (tunerVisible() && wanted && !input.running) start();
+    clearTimeout(releaseTimer);
+    if (document.hidden) {
+      if (input.running) stop();
+      releaseTimer = setTimeout(() => input.stop(), 60000);
+    } else if (tunerVisible() && wanted && !input.running) {
+      start();
+    }
   });
 
   // Trocar de entrada nas Definições reinicia o áudio.

@@ -1,6 +1,14 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.1.8',
+    en: ['The microphone is no longer released when you switch to the Metronome or pause, so the browser asks for permission less often.', 'Fix: changing the input channel while tuning could cause an error.'],
+    items: [
+      'O microfone já não é largado quando mudas para o Metrónomo ou pausas, para o browser pedir autorização menos vezes.',
+      'Correção: mudar o canal de entrada com o afinador ligado podia dar erro.',
+    ],
+  },
+  {
     version: 'v0.1.7',
     en: ['The tuner starts by itself: no more Start button. If the browser asks for it, one tap anywhere on the screen is enough.', 'It pauses on its own when you go to the Metronome or leave the app, and resumes when you come back.', 'A small indicator shows when the mic is listening; tap it to pause or resume.'],
     items: [

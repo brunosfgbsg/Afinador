@@ -65,7 +65,35 @@ export class AudioInput {
   }
 
   get running() {
-    return !!this.stream;
+    return !!this.stream && !this.paused;
+  }
+
+  /**
+   * Pausa sem largar o microfone: voltar a pedi-lo faria o browser
+   * perguntar outra vez pela autorização (sobretudo no iPhone/iPad).
+   */
+  pause() {
+    if (!this.stream) return;
+    this.paused = true;
+    this.stream.getAudioTracks().forEach((tr) => { tr.enabled = false; });
+  }
+
+  /** Retoma o mesmo microfone, se ainda estiver vivo e com a mesma configuração. */
+  async tryResume(key) {
+    const tracks = this.stream?.getAudioTracks() || [];
+    if (!tracks.length || key !== this.key || tracks.some((tr) => tr.readyState !== 'live')) return false;
+    const ac = getContext();
+    if (ac.state !== 'running') {
+      try { await ac.resume(); } catch { /* verificado abaixo */ }
+    }
+    if (ac.state !== 'running') {
+      const e = new Error(t('O áudio não arrancou. Toca em "Começar" outra vez.'));
+      e.name = 'AudioSuspended';
+      throw e;
+    }
+    tracks.forEach((tr) => { tr.enabled = true; });
+    this.paused = false;
+    return true;
   }
 
   /**
@@ -74,7 +102,13 @@ export class AudioInput {
    * @param {{agc?: boolean}} [opts]
    */
   async start(deviceId = '', fftSize = 4096, opts = {}) {
+    const key = JSON.stringify([deviceId, fftSize, !!opts.agc, opts.channel || 'mix']);
+    if (await this.tryResume(key)) {
+      this.setGainDb(opts.gainDb ?? 24);
+      return { sampleRate: getContext().sampleRate, label: this.stream.getAudioTracks()[0]?.label || '' };
+    }
     this.stop();
+    this.key = key;
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error(t('Este browser não permite acesso ao microfone.'));
     }
@@ -190,6 +224,7 @@ export class AudioInput {
     this.stream = null;
     this.source = null;
     this.analyser = null;
+    this.paused = false;
   }
 }
 
