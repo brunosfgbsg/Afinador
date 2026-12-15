@@ -23,7 +23,7 @@ export const GAIN_MIN_DB = 0;
 export const GAIN_MAX_DB = 48;
 
 export function getContext() {
-  if (!ctx) {
+  if (!ctx || ctx.state === 'closed') {
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC({ latencyHint: 'interactive' });
   }
@@ -158,6 +158,9 @@ export class AudioInput {
 
     this.stream = stream;
     micCount++;
+    stream.getAudioTracks().forEach((tr) => tr.addEventListener('ended', () => {
+      if (this.stream === stream) document.dispatchEvent(new CustomEvent('mic-ended'));
+    }));
     this.source = ac.createMediaStreamSource(stream);
     this.analyser = ac.createAnalyser();
     this.analyser.fftSize = fftSize;

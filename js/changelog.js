@@ -1,6 +1,14 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.1.9',
+    en: ['Fix: after leaving the app and coming back, the tuner could stop detecting sound. The microphone is now released when you leave and requested again when you return.', 'Protection: if the audio goes silent (no signal at all) for 2 seconds, the tuner restarts the microphone by itself.'],
+    items: [
+      'Correção: depois de sair da app e voltar, o afinador podia deixar de detetar som. Agora o microfone é largado ao sair e pedido de novo ao voltar.',
+      'Proteção: se o áudio ficar completamente sem sinal durante 2 segundos, o afinador reinicia o microfone sozinho.',
+    ],
+  },
+  {
     version: 'v0.1.8',
     en: ['The microphone is no longer released when you switch to the Metronome or pause, so the browser asks for permission less often.', 'Fix: changing the input channel while tuning could cause an error.'],
     items: [

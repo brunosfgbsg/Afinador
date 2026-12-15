@@ -131,6 +131,13 @@ export function initTuner() {
       const v = buf[i];
       if (Math.abs(v) > peak) peak = Math.abs(v);
     }
+    // Proteção: áudio "morto" (só zeros) durante ~2 s => reinicia o microfone.
+    if (peak === 0) {
+      if (++silentFrames === 120) restartHard();
+    } else {
+      silentFrames = 0;
+      hardRestarts = 0;
+    }
     const db = 20 * Math.log10(peak || 1e-7);
     els.level.style.width = `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100))}%`;
 
@@ -166,6 +173,16 @@ export function initTuner() {
 
   // O afinador liga-se sozinho. "wanted" = o utilizador não o pôs em pausa.
   let wanted = true;
+  let silentFrames = 0;
+  let hardRestarts = 0;
+
+  function restartHard() {
+    if (hardRestarts >= 2) return; // evita ciclos; o utilizador pode pausar/retomar
+    hardRestarts++;
+    cancelAnimationFrame(raf);
+    input.stop();
+    start();
+  }
   let starting = false;
   const tunerVisible = () => !document.hidden && els.view.classList.contains('active');
 
@@ -200,6 +217,7 @@ export function initTuner() {
     try {
       const { sampleRate, label } = await input.start(settings.get('inputId'), 4096, { agc: settings.get('agc'), gainDb: settings.get('gainDb'), channel: settings.get('channel') });
       detector = new YinDetector(sampleRate, input.buffer.length);
+      silentFrames = 0;
       showTapHint(false);
       els.message.textContent = label ? t('Entrada: {name}', { name: label }) : '';
       document.dispatchEvent(new CustomEvent('audio-permission'));
@@ -248,16 +266,24 @@ export function initTuner() {
   });
 
   // Poupa bateria: liberta o microfone quando a app fica em segundo plano.
-  // Em segundo plano mais de 1 minuto: larga mesmo o microfone.
-  let releaseTimer = 0;
+  // Sair da app larga sempre o microfone (no iPhone/iPad, depois de uma
+  // interrupção o microfone antigo pode ficar "morto"); ao voltar, pede-o de novo.
   document.addEventListener('visibilitychange', () => {
-    clearTimeout(releaseTimer);
     if (document.hidden) {
-      if (input.running) stop();
-      releaseTimer = setTimeout(() => input.stop(), 60000);
+      cancelAnimationFrame(raf);
+      input.stop();
+      allowSleep('tuner');
+      reset();
+      renderIndicator();
     } else if (tunerVisible() && wanted && !input.running) {
       start();
     }
+  });
+
+  // O sistema terminou o microfone (ex.: chamada, outra app): reinicia.
+  document.addEventListener('mic-ended', () => {
+    input.stop();
+    if (tunerVisible() && wanted) start(); else renderIndicator();
   });
 
   // Trocar de entrada nas Definições reinicia o áudio.
