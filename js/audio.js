@@ -2,6 +2,10 @@
 
 let ctx = null;
 
+export const dbToGain = (db) => 10 ** (db / 20);
+export const GAIN_MIN_DB = 0;
+export const GAIN_MAX_DB = 48;
+
 export function getContext() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -109,13 +113,20 @@ export class AudioInput {
     this.lowpass2 = ac.createBiquadFilter();
     this.lowpass2.type = 'lowpass';
     this.lowpass2.frequency.value = 1500;
-    this.source.connect(this.highpass).connect(this.lowpass1).connect(this.lowpass2).connect(this.analyser);
+    // Ganho de entrada ajustável (Definições), aplicado antes da análise.
+    this.gain = ac.createGain();
+    this.gain.gain.value = dbToGain(opts.gainDb ?? 24);
+    this.source.connect(this.gain).connect(this.highpass).connect(this.lowpass1).connect(this.lowpass2).connect(this.analyser);
     // O Safari só processa nós ligados à saída: liga a um ganho 0 (sem som).
     this.mute = ac.createGain();
     this.mute.gain.value = 0;
     this.analyser.connect(this.mute).connect(ac.destination);
     this.buffer = new Float32Array(this.analyser.fftSize);
     return { sampleRate: ac.sampleRate, label: stream.getAudioTracks()[0]?.label || '' };
+  }
+
+  setGainDb(db) {
+    if (this.gain) this.gain.gain.value = dbToGain(db);
   }
 
   read() {
@@ -127,7 +138,7 @@ export class AudioInput {
     this.stream?.getTracks().forEach((t) => t.stop());
     this.source?.disconnect();
     this.analyser?.disconnect();
-    [this.highpass, this.lowpass1, this.lowpass2].forEach((n) => n?.disconnect());
+    [this.gain, this.highpass, this.lowpass1, this.lowpass2].forEach((n) => n?.disconnect());
     this.mute?.disconnect();
     this.mute = null;
     this.stream = null;

@@ -7,11 +7,6 @@ import * as settings from './settings.js';
 const IN_TUNE_CENTS = 3;
 const HOLD_MS = 1500;
 
-/** Sensibilidade 1–10 -> nível mínimo (RMS) para considerar que há som. */
-export function gateForSensitivity(sens) {
-  const s = Math.min(10, Math.max(1, Number(sens) || 8));
-  return 0.003 * 10 ** (-((s - 1) / 9) * 1.6);
-}
  // mantém a última nota visível depois de a corda parar
 
 const $ = (id) => document.getElementById(id);
@@ -39,7 +34,6 @@ export function initTuner() {
   let lockedString = null;
   let lastHit = 0;
   let smoothCents = 0;
-  let noiseFloor = 0;
   const recent = [];
 
   // --- Afinações ---
@@ -105,22 +99,16 @@ export function initTuner() {
 
     // Nível de entrada (para ver se o som está a chegar).
     let peak = 0;
-    let sq = 0;
     for (let i = 0; i < buf.length; i += 2) {
       const v = buf[i];
-      sq += v * v;
       if (Math.abs(v) > peak) peak = Math.abs(v);
     }
-    const rms = Math.sqrt(sq / (buf.length / 2));
     const db = 20 * Math.log10(peak || 1e-7);
-    els.level.style.width = `${Math.max(0, Math.min(100, ((db + 80) / 80) * 100))}%`;
+    els.level.style.width = `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100))}%`;
 
-    // Limiar: o da sensibilidade, ou acima do ruído de fundo da sala se for maior.
-    detector.minRms = Math.max(gateForSensitivity(settings.get('sensitivity')), noiseFloor * 1.8);
     const res = detector.detect(buf);
-    if (!res) noiseFloor = noiseFloor ? noiseFloor * 0.97 + rms * 0.03 : rms;
 
-    if (res && res.clarity > 0.7) {
+    if (res && res.clarity > 0.6) {
       recent.push(res.freq);
       if (recent.length > 5) recent.shift();
       const freq = median(recent);
@@ -149,8 +137,7 @@ export function initTuner() {
     els.message.textContent = '';
     els.start.disabled = true;
     try {
-      const { sampleRate, label } = await input.start(settings.get('inputId'), 4096, { agc: settings.get('agc') });
-      noiseFloor = 0;
+      const { sampleRate, label } = await input.start(settings.get('inputId'), 4096, { agc: settings.get('agc'), gainDb: settings.get('gainDb') });
       detector = new YinDetector(sampleRate, input.buffer.length);
       els.start.textContent = 'Parar';
       els.start.classList.add('on');
@@ -190,6 +177,7 @@ export function initTuner() {
   // Trocar de entrada nas Definições reinicia o áudio.
   settings.onChange((name) => {
     if ((name === 'inputId' || name === 'agc') && input.running) start();
+    if (name === 'gainDb') input.setGainDb(settings.get('gainDb'));
   });
 
   renderStrings();

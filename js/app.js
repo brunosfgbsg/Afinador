@@ -77,17 +77,17 @@ async function refreshInputs() {
   inputSelect.value = [...inputSelect.options].some((o) => o.value === current) ? current : '';
 }
 
-const sensInput = document.getElementById('sensitivity');
-const sensValue = document.getElementById('sensitivity-value');
+const gainInput = document.getElementById('gain');
+const gainValue = document.getElementById('gain-value');
 const agcInput = document.getElementById('agc');
 function renderAudioSettings() {
-  sensInput.value = settings.get('sensitivity');
-  sensValue.textContent = settings.get('sensitivity');
+  gainInput.value = settings.get('gainDb');
+  gainValue.textContent = `+${settings.get('gainDb')} dB`;
   agcInput.checked = settings.get('agc');
 }
-sensInput.addEventListener('input', () => settings.set('sensitivity', Number(sensInput.value)));
+gainInput.addEventListener('input', () => settings.set('gainDb', Number(gainInput.value)));
 agcInput.addEventListener('change', () => settings.set('agc', agcInput.checked));
-settings.onChange((n) => { if (n === 'sensitivity' || n === 'agc') renderAudioSettings(); });
+settings.onChange((n) => { if (n === 'gainDb' || n === 'agc') renderAudioSettings(); });
 renderAudioSettings();
 
 inputSelect.addEventListener('change', () => settings.set('inputId', inputSelect.value));
