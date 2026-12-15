@@ -1,6 +1,6 @@
 // Service worker: guarda a app em cache para funcionar offline.
 // A versão muda a cada release, o que faz o browser instalar o worker novo.
-const VERSION = 'v0.0.3';
+const VERSION = 'v0.0.4';
 const CACHE = `afinador-${VERSION}`;
 
 const ASSETS = [

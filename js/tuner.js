@@ -1,7 +1,7 @@
 // Ecrã do afinador.
 import { YinDetector } from './pitch.js';
 import { TUNINGS, getTuning, analyse, noteToMidi, midiName } from './notes.js';
-import { AudioInput, describeError } from './audio.js';
+import { AudioInput, describeError, unlockAudio } from './audio.js';
 import * as settings from './settings.js';
 
 const IN_TUNE_CENTS = 3;
@@ -23,6 +23,7 @@ export function initTuner() {
     start: $('btn-start'),
     message: $('tuner-message'),
     view: $('view-tuner'),
+    level: $('level'),
   };
 
   const input = new AudioInput();
@@ -92,9 +93,16 @@ export function initTuner() {
   function frame() {
     raf = requestAnimationFrame(frame);
     const now = performance.now();
-    const res = detector.detect(input.read());
+    const buf = input.read();
+    const res = detector.detect(buf);
 
-    if (res && res.clarity > 0.85) {
+    // Nível de entrada (para ver se o som está a chegar).
+    let peak = 0;
+    for (let i = 0; i < buf.length; i += 4) { const v = Math.abs(buf[i]); if (v > peak) peak = v; }
+    const db = 20 * Math.log10(peak || 1e-6);
+    els.level.style.width = `${Math.max(0, Math.min(100, ((db + 60) / 60) * 100))}%`;
+
+    if (res && res.clarity > 0.7) {
       recent.push(res.freq);
       if (recent.length > 5) recent.shift();
       const freq = median(recent);
@@ -143,10 +151,15 @@ export function initTuner() {
     input.stop();
     els.start.textContent = 'Começar';
     els.start.classList.remove('on');
+    els.level.style.width = '0%';
     reset();
   }
 
-  els.start.addEventListener('click', () => (input.running ? stop() : start()));
+  els.start.addEventListener('click', () => {
+    if (input.running) { stop(); return; }
+    unlockAudio(); // tem de ser síncrono, dentro do toque (iPhone/iPad)
+    start();
+  });
 
   // Poupa bateria: liberta o microfone quando a app fica em segundo plano.
   let resumeOnShow = false;

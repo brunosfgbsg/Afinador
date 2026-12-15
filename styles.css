@@ -264,3 +264,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
   font-size: 17px;
 }
 .tap-btn:active { background: var(--line); }
+
+.level { width: 160px; height: 4px; margin: 10px auto 0; background: var(--line); border-radius: 2px; overflow: hidden; }
+.level-bar { height: 100%; width: 0%; background: var(--muted); transition: width 80ms linear; }
+.detected .level-bar { background: var(--accent); }

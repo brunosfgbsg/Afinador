@@ -10,6 +10,23 @@ export function getContext() {
   return ctx;
 }
 
+/**
+ * Desbloqueia o áudio no iPhone/iPad. TEM de ser chamado diretamente no toque
+ * do utilizador, antes de qualquer await: o Safari só deixa arrancar o
+ * AudioContext dentro do gesto.
+ */
+export function unlockAudio() {
+  const ac = getContext();
+  if (ac.state !== 'running') ac.resume().catch(() => {});
+  try {
+    const src = ac.createBufferSource();
+    src.buffer = ac.createBuffer(1, 1, ac.sampleRate);
+    src.connect(ac.destination);
+    src.start(0);
+  } catch { /* ignora */ }
+  return ac;
+}
+
 /** Lista as entradas de áudio. Os nomes só aparecem depois de dar permissão ao microfone. */
 export async function listInputs() {
   if (!navigator.mediaDevices?.enumerateDevices) return [];
@@ -62,7 +79,15 @@ export class AudioInput {
     }
 
     const ac = getContext();
-    if (ac.state !== 'running') await ac.resume();
+    if (ac.state !== 'running') {
+      try { await ac.resume(); } catch { /* verificado abaixo */ }
+    }
+    if (ac.state !== 'running') {
+      stream.getTracks().forEach((t) => t.stop());
+      const e = new Error('O áudio não arrancou. Toca em "Começar" outra vez.');
+      e.name = 'AudioSuspended';
+      throw e;
+    }
 
     this.stream = stream;
     this.source = ac.createMediaStreamSource(stream);
@@ -72,6 +97,10 @@ export class AudioInput {
     // Num interface estéreo (UMC22: entrada 1 à esquerda, 2 à direita) a mistura
     // para mono apanha as duas entradas.
     this.source.connect(this.analyser);
+    // O Safari só processa nós ligados à saída: liga a um ganho 0 (sem som).
+    this.mute = ac.createGain();
+    this.mute.gain.value = 0;
+    this.analyser.connect(this.mute).connect(ac.destination);
     this.buffer = new Float32Array(this.analyser.fftSize);
     return { sampleRate: ac.sampleRate, label: stream.getAudioTracks()[0]?.label || '' };
   }
@@ -84,6 +113,9 @@ export class AudioInput {
   stop() {
     this.stream?.getTracks().forEach((t) => t.stop());
     this.source?.disconnect();
+    this.analyser?.disconnect();
+    this.mute?.disconnect();
+    this.mute = null;
     this.stream = null;
     this.source = null;
     this.analyser = null;

@@ -1,6 +1,6 @@
 // Metrónomo com agendamento antecipado no Web Audio (temporização precisa,
 // independente de atrasos no ecrã).
-import { getContext } from './audio.js';
+import { getContext, unlockAudio } from './audio.js';
 import * as settings from './settings.js';
 
 export const BPM_MIN = 30;
@@ -156,7 +156,11 @@ export function initMetronome() {
     if (taps.length > 6) taps.shift();
   });
 
-  els.start.addEventListener('click', () => (timer ? stop() : start()));
+  els.start.addEventListener('click', () => {
+    if (timer) { stop(); return; }
+    unlockAudio(); // síncrono, dentro do toque (iPhone/iPad)
+    start();
+  });
 
   settings.onChange((name) => { if (name === 'bpm') renderBpm(); });
 
