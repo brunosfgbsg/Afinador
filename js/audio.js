@@ -51,17 +51,19 @@ export class AudioInput {
   /**
    * @param {string} [deviceId]  vazio = entrada por omissão do sistema
    * @param {number} [fftSize]
+   * @param {{agc?: boolean}} [opts]
    */
-  async start(deviceId = '', fftSize = 4096) {
+  async start(deviceId = '', fftSize = 4096, opts = {}) {
     this.stop();
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error('Este browser não permite acesso ao microfone.');
     }
     const audio = {
-      // Desligar o processamento de voz: estraga a deteção de notas.
+      // Sem cancelamento de eco nem redução de ruído: abafam notas sustentadas.
       echoCancellation: false,
       noiseSuppression: false,
-      autoGainControl: false,
+      // Ganho automático: sobe muito o nível do microfone embutido (iPad/iPhone).
+      autoGainControl: !!opts.agc,
     };
     if (deviceId) audio.deviceId = { exact: deviceId };
 
@@ -96,7 +98,18 @@ export class AudioInput {
     this.analyser.smoothingTimeConstant = 0;
     // Num interface estéreo (UMC22: entrada 1 à esquerda, 2 à direita) a mistura
     // para mono apanha as duas entradas.
-    this.source.connect(this.analyser);
+    // Filtros: corta o que está fora da gama dos instrumentos (ruído agudo e
+    // vibrações muito graves). Melhora muito a deteção com sinais fracos.
+    this.highpass = ac.createBiquadFilter();
+    this.highpass.type = 'highpass';
+    this.highpass.frequency.value = 25;
+    this.lowpass1 = ac.createBiquadFilter();
+    this.lowpass1.type = 'lowpass';
+    this.lowpass1.frequency.value = 1500;
+    this.lowpass2 = ac.createBiquadFilter();
+    this.lowpass2.type = 'lowpass';
+    this.lowpass2.frequency.value = 1500;
+    this.source.connect(this.highpass).connect(this.lowpass1).connect(this.lowpass2).connect(this.analyser);
     // O Safari só processa nós ligados à saída: liga a um ganho 0 (sem som).
     this.mute = ac.createGain();
     this.mute.gain.value = 0;
@@ -114,6 +127,7 @@ export class AudioInput {
     this.stream?.getTracks().forEach((t) => t.stop());
     this.source?.disconnect();
     this.analyser?.disconnect();
+    [this.highpass, this.lowpass1, this.lowpass2].forEach((n) => n?.disconnect());
     this.mute?.disconnect();
     this.mute = null;
     this.stream = null;

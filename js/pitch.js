@@ -13,7 +13,7 @@ export class YinDetector {
     this.threshold = opts.threshold ?? 0.15;
     this.minFreq = opts.minFreq ?? 27;   // abaixo do Si0 (30,9 Hz)
     this.maxFreq = opts.maxFreq ?? 1400;
-    this.minRms = opts.minRms ?? 0.0015;  // abaixo disto é silêncio
+    this.minRms = opts.minRms ?? 0.0002;  // abaixo disto é silêncio
     this.half = bufferSize >> 1;
     this.tauMax = Math.min(this.half, Math.floor(sampleRate / this.minFreq));
     this.tauMin = Math.max(2, Math.floor(sampleRate / this.maxFreq));

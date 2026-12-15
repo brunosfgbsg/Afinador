@@ -77,6 +77,19 @@ async function refreshInputs() {
   inputSelect.value = [...inputSelect.options].some((o) => o.value === current) ? current : '';
 }
 
+const sensInput = document.getElementById('sensitivity');
+const sensValue = document.getElementById('sensitivity-value');
+const agcInput = document.getElementById('agc');
+function renderAudioSettings() {
+  sensInput.value = settings.get('sensitivity');
+  sensValue.textContent = settings.get('sensitivity');
+  agcInput.checked = settings.get('agc');
+}
+sensInput.addEventListener('input', () => settings.set('sensitivity', Number(sensInput.value)));
+agcInput.addEventListener('change', () => settings.set('agc', agcInput.checked));
+settings.onChange((n) => { if (n === 'sensitivity' || n === 'agc') renderAudioSettings(); });
+renderAudioSettings();
+
 inputSelect.addEventListener('change', () => settings.set('inputId', inputSelect.value));
 document.addEventListener('audio-permission', refreshInputs);
 navigator.mediaDevices?.addEventListener?.('devicechange', refreshInputs);

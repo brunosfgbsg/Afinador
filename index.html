@@ -119,6 +119,14 @@
           <span>Entrada áudio</span>
           <select id="input-select" class="input-select"></select>
         </label>
+        <label class="row" for="sensitivity">
+          <span>Sensibilidade</span>
+          <span class="range-wrap"><input id="sensitivity" type="range" min="1" max="10" step="1"><span id="sensitivity-value" class="muted"></span></span>
+        </label>
+        <label class="row" for="agc">
+          <span>Ganho automático<br><small class="muted">Recomendado no microfone do iPhone/iPad</small></span>
+          <input id="agc" type="checkbox" class="switch">
+        </label>
         <p class="status muted">Para ver o nome do interface (ex.: UMC22), carrega primeiro em "Começar" e autoriza o microfone.</p>
       </div>
 
