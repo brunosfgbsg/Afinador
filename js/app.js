@@ -1,6 +1,8 @@
 import { VERSION } from './version.js';
 import * as settings from './settings.js';
-import { checkForUpdates } from './updater.js';
+import { checkForUpdates, autoCheck, applyUpdate } from './updater.js';
+import { CHANGELOG } from './changelog.js';
+import { initShortcuts } from './shortcuts.js';
 import { initTuner } from './tuner.js';
 import { initMetronome } from './metronome.js';
 import { listInputs } from './audio.js';
@@ -98,6 +100,70 @@ refreshInputs();
 // --- Afinador e metrónomo ---
 initTuner();
 initMetronome();
+
+// --- Novidades ---
+const newsDialog = document.getElementById('news');
+const newsBody = document.getElementById('news-body');
+
+function showNews(onlyNew = false) {
+  const seen = localStorage.getItem('afinador.seenVersion');
+  let entries = CHANGELOG;
+  if (onlyNew) {
+    const idx = CHANGELOG.findIndex((e) => e.version === seen);
+    entries = idx === -1 ? CHANGELOG.slice(0, 1) : CHANGELOG.slice(0, idx);
+  }
+  newsBody.replaceChildren(...entries.map((e) => {
+    const sec = document.createElement('section');
+    const h = document.createElement('h3');
+    h.textContent = e.version;
+    const ul = document.createElement('ul');
+    e.items.forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
+    sec.append(h, ul);
+    return sec;
+  }));
+  if (dialog.open) dialog.close();
+  newsDialog.showModal();
+  localStorage.setItem('afinador.seenVersion', VERSION);
+}
+
+document.getElementById('btn-news').addEventListener('click', () => showNews(false));
+newsDialog.addEventListener('click', (e) => { if (e.target === newsDialog) newsDialog.close(); });
+
+// Depois de atualizar, mostra o que mudou (só uma vez por versão).
+{
+  const seen = localStorage.getItem('afinador.seenVersion');
+  if (!seen) localStorage.setItem('afinador.seenVersion', VERSION); // primeira utilização
+  else if (seen !== VERSION) showNews(true);
+}
+
+// --- Aviso de nova versão ao abrir ---
+const banner = document.getElementById('update-banner');
+const bannerText = document.getElementById('update-banner-text');
+const bannerGo = document.getElementById('update-banner-go');
+let pendingVersion = null;
+
+async function checkBanner() {
+  const remote = await autoCheck();
+  if (!remote || sessionStorage.getItem('afinador.dismissed') === remote) return;
+  pendingVersion = remote;
+  bannerText.textContent = `Nova versão ${remote} disponível.`;
+  banner.hidden = false;
+}
+
+bannerGo.addEventListener('click', async () => {
+  bannerGo.disabled = true;
+  await applyUpdate(pendingVersion, (msg) => { bannerText.textContent = msg; });
+  bannerGo.disabled = false;
+});
+document.getElementById('update-banner-close').addEventListener('click', () => {
+  banner.hidden = true;
+  if (pendingVersion) sessionStorage.setItem('afinador.dismissed', pendingVersion);
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkBanner(); });
+checkBanner();
+
+// --- Atalhos de teclado ---
+initShortcuts();
 
 // --- Service worker (funcionar offline e atualizações) ---
 if ('serviceWorker' in navigator) {

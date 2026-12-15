@@ -1,0 +1,18 @@
+// Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
+export const CHANGELOG = [
+  {
+    version: 'v0.0.8',
+    items: [
+      'Aviso automático quando há uma versão nova, ao abrir a app.',
+      'Ecrã de Novidades depois de atualizar (e nas Definições).',
+      'Atalhos de teclado no Mac: espaço para começar/parar, setas para o BPM, T para tap, 1 e 2 para mudar de separador.',
+    ],
+  },
+  { version: 'v0.0.7', items: ['O ecrã já não apaga com o afinador ou o metrónomo ligados.'] },
+  { version: 'v0.0.6', items: ['Ganho de entrada ajustável até +48 dB.', 'Deteção mais sensível.'] },
+  { version: 'v0.0.5', items: ['Ganho automático do microfone e filtros de ruído.'] },
+  { version: 'v0.0.4', items: ['Correção do afinador no iPhone e iPad.', 'Barra de nível de entrada.'] },
+  { version: 'v0.0.3', items: ['Metrónomo: BPM, compasso, acento no 1.º tempo e tap tempo.'] },
+  { version: 'v0.0.2', items: ['Afinador: guitarra, baixo 4/5 cordas, Drop D e cromático.'] },
+  { version: 'v0.0.1', items: ['Primeira versão.'] },
+];

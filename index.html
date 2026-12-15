@@ -23,6 +23,12 @@
     </button>
   </header>
 
+  <div id="update-banner" class="banner" hidden role="status">
+    <span id="update-banner-text"></span>
+    <button type="button" id="update-banner-go" class="banner-btn">Atualizar</button>
+    <button type="button" id="update-banner-close" class="banner-x" aria-label="Fechar">✕</button>
+  </div>
+
   <main>
     <section id="view-tuner" class="view active" aria-label="Afinador">
       <div class="tuner">
@@ -133,8 +139,19 @@
       <div class="group">
         <div class="row"><span>Versão</span><span id="version" class="muted"></span></div>
         <button type="button" id="btn-update" class="row link">Procurar atualizações</button>
+        <button type="button" id="btn-news" class="row link">Novidades</button>
         <p id="update-status" class="status" role="status" aria-live="polite"></p>
       </div>
+    </form>
+  </dialog>
+
+  <dialog id="news" aria-labelledby="news-title">
+    <form method="dialog" class="sheet">
+      <div class="sheet-head">
+        <h2 id="news-title">Novidades</h2>
+        <button class="text-btn" value="close">Fechar</button>
+      </div>
+      <div id="news-body" class="news"></div>
     </form>
   </dialog>
 

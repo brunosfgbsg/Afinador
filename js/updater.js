@@ -18,7 +18,7 @@ export function isNewer(remote, local) {
   return false;
 }
 
-async function latestRelease() {
+export async function latestRelease() {
   const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
     headers: { Accept: 'application/vnd.github+json' },
     cache: 'no-store',
@@ -81,6 +81,11 @@ export async function checkForUpdates(report) {
     return;
   }
 
+  await applyUpdate(remote, report);
+}
+
+/** Instala a versão nova (service worker) e recarrega a página. */
+export async function applyUpdate(remote, report = () => {}) {
   report(`Nova versão ${remote} disponível. A atualizar…`);
 
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
@@ -95,5 +100,25 @@ export async function checkForUpdates(report) {
     activateAndReload(sw);
   } else {
     report(`A versão ${remote} já saiu, mas o site ainda está a ser publicado. Tenta daqui a um ou dois minutos.`, 'warn');
+  }
+}
+
+/**
+ * Verificação silenciosa ao abrir a app. Devolve a tag nova, ou null.
+ * Limita a uma verificação por hora (a API do GitHub tem limite de pedidos).
+ */
+export async function autoCheck() {
+  if (!navigator.onLine) return null;
+  const KEY = 'afinador.lastCheck';
+  const last = Number(localStorage.getItem(KEY) || 0);
+  const cached = localStorage.getItem('afinador.latest');
+  if (Date.now() - last < 3600e3) return cached && isNewer(cached, VERSION) ? cached : null;
+  try {
+    const remote = await latestRelease();
+    localStorage.setItem(KEY, String(Date.now()));
+    if (remote) localStorage.setItem('afinador.latest', remote);
+    return remote && isNewer(remote, VERSION) ? remote : null;
+  } catch {
+    return null;
   }
 }
