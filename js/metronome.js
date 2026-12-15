@@ -2,6 +2,7 @@
 // independente de atrasos no ecrã).
 import { getContext, unlockAudio } from './audio.js';
 import * as settings from './settings.js';
+import { keepAwake, allowSleep } from './wakelock.js';
 
 export const BPM_MIN = 30;
 export const BPM_MAX = 250;
@@ -92,6 +93,7 @@ export function initMetronome() {
   }
 
   async function start() {
+    keepAwake('metronome');
     const ac = getContext();
     // iPhone: tocar mesmo com o botão de silêncio ligado (Safari 16.4+).
     if (navigator.audioSession) {
@@ -113,6 +115,7 @@ export function initMetronome() {
     cancelAnimationFrame(raf);
     timer = 0;
     queue.length = 0;
+    allowSleep('metronome');
     if (navigator.audioSession) {
       try { navigator.audioSession.type = 'auto'; } catch { /* ignora */ }
     }

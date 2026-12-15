@@ -3,6 +3,7 @@ import { YinDetector } from './pitch.js';
 import { TUNINGS, getTuning, analyse, noteToMidi, midiName } from './notes.js';
 import { AudioInput, describeError, unlockAudio } from './audio.js';
 import * as settings from './settings.js';
+import { keepAwake, allowSleep } from './wakelock.js';
 
 const IN_TUNE_CENTS = 3;
 const HOLD_MS = 1500;
@@ -134,6 +135,7 @@ export function initTuner() {
   }
 
   async function start() {
+    keepAwake('tuner');
     els.message.textContent = '';
     els.start.disabled = true;
     try {
@@ -146,6 +148,7 @@ export function initTuner() {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(frame);
     } catch (err) {
+      allowSleep('tuner');
       els.message.textContent = describeError(err);
     } finally {
       els.start.disabled = false;
@@ -155,6 +158,7 @@ export function initTuner() {
   function stop() {
     cancelAnimationFrame(raf);
     input.stop();
+    allowSleep('tuner');
     els.start.textContent = 'Começar';
     els.start.classList.remove('on');
     els.level.style.width = '0%';
