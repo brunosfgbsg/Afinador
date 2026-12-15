@@ -39,130 +39,130 @@
   <main>
     <section id="view-tuner" class="view active" aria-label="Afinador">
       <div class="tuner">
-        <div class="tuner-top">
-          <select id="tuning" class="tuning-select" aria-label="Afinação"></select>
-          <select id="capo" class="tuning-select" aria-label="Capotraste"></select>
-        </div>
+        <div class="tuner-main">
+          <div id="strings" class="strings" aria-label="Cordas"></div>
+          <div class="readout">
+            <canvas id="strobe" class="strobe" aria-hidden="true"></canvas>
+            <svg id="gauge" class="gauge" viewBox="-110 -110 220 130" aria-hidden="true">
+              <path class="gauge-arc" d="M -95.3 -55 A 110 110 0 0 1 95.3 -55"/>
+              <path class="gauge-zone" d="M -6.9 -109.78 A 110 110 0 0 1 6.9 -109.78"/>
+              <g class="ticks">
+                <line x1="0" y1="-98" x2="0" y2="-86" transform="rotate(-60)"/>
+                <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(-48)"/>
+                <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(-36)"/>
+                <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(-24)"/>
+                <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(-12)"/>
+                <line x1="0" y1="-98" x2="0" y2="-84" class="center"/>
+                <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(12)"/>
+                <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(24)"/>
+                <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(36)"/>
+                <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(48)"/>
+                <line x1="0" y1="-98" x2="0" y2="-86" transform="rotate(60)"/>
+              </g>
+              <text x="-88" y="-2" class="gauge-label">♭</text>
+              <text x="88" y="-2" class="gauge-label">♯</text>
+              <g id="needle" class="needle"><line x1="0" y1="0" x2="0" y2="-100"/><circle r="6"/></g>
+            </svg>
 
-        <div id="strings" class="strings" aria-label="Cordas"></div>
-
-        <div class="readout">
-          <canvas id="strobe" class="strobe" aria-hidden="true"></canvas>
-          <svg id="gauge" class="gauge" viewBox="-110 -110 220 130" aria-hidden="true">
-            <path class="gauge-arc" d="M -95.3 -55 A 110 110 0 0 1 95.3 -55"/>
-            <path class="gauge-zone" d="M -6.9 -109.78 A 110 110 0 0 1 6.9 -109.78"/>
-            <g class="ticks">
-              <line x1="0" y1="-98" x2="0" y2="-86" transform="rotate(-60)"/>
-              <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(-48)"/>
-              <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(-36)"/>
-              <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(-24)"/>
-              <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(-12)"/>
-              <line x1="0" y1="-98" x2="0" y2="-84" class="center"/>
-              <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(12)"/>
-              <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(24)"/>
-              <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(36)"/>
-              <line x1="0" y1="-98" x2="0" y2="-90" transform="rotate(48)"/>
-              <line x1="0" y1="-98" x2="0" y2="-86" transform="rotate(60)"/>
-            </g>
-            <text x="-88" y="-2" class="gauge-label">♭</text>
-            <text x="88" y="-2" class="gauge-label">♯</text>
-            <g id="needle" class="needle"><line x1="0" y1="0" x2="0" y2="-100"/><circle r="6"/></g>
-          </svg>
-
-          <div class="note-line"><span id="note" class="note">–</span><span id="octave" class="octave"></span></div>
-          <div id="cents" class="cents"></div>
-          <div id="freq" class="freq"></div>
-          <div class="level" title="Nível de entrada"><div id="level" class="level-bar"></div></div>
-        </div>
-
-        <div class="display-row">
-          <div class="segmented" role="group" aria-label="Visualização">
-            <button type="button" class="display-btn" data-display="needle">Ponteiro</button>
-            <button type="button" class="display-btn" data-display="strobe">Strobe</button>
+            <div class="note-line"><span id="note" class="note">–</span><span id="octave" class="octave"></span></div>
+            <div id="cents" class="cents"></div>
+            <div id="freq" class="freq"></div>
+            <div class="level" title="Nível de entrada"><div id="level" class="level-bar"></div></div>
           </div>
-          <button type="button" id="btn-intonation" class="pill-btn">Entoação</button>
         </div>
-
-        <div id="intonation" class="intonation" hidden>
-          <div class="into-head"><strong>Modo entoação</strong><button type="button" id="into-close" class="text-btn">Fechar</button></div>
-          <p id="into-step" class="into-step"></p>
-          <div class="into-progress"><div id="into-bar"></div></div>
-          <p id="into-result" class="into-result"></p>
-          <button type="button" id="into-restart" class="text-btn">Recomeçar</button>
-        </div>
-
-        <button id="btn-start" class="start-btn" type="button">Começar</button>
-        <p id="tuner-message" class="tuner-message" role="status" aria-live="polite"></p>
-        <p class="muted small">Lá = <span class="a4-label">440</span> Hz</p>
-
-        <div class="piano-box">
-          <div class="piano-head">
-            <span class="piano-title">Notas de referência</span>
-            <span class="oct">
-              <button type="button" id="oct-down" class="oct-btn" aria-label="Oitava abaixo">◀</button>
-              <span id="oct-range" class="muted"></span>
-              <button type="button" id="oct-up" class="oct-btn" aria-label="Oitava acima">▶</button>
-            </span>
-            <label class="check"><input id="drone" type="checkbox"> Drone</label>
+        <div class="tuner-side">
+          <div class="tuner-top">
+            <select id="tuning" class="tuning-select" aria-label="Afinação"></select>
+            <select id="capo" class="tuning-select" aria-label="Capotraste"></select>
           </div>
-          <div id="piano" class="piano"></div>
+          <div class="display-row">
+            <div class="segmented" role="group" aria-label="Visualização">
+              <button type="button" class="display-btn" data-display="needle">Ponteiro</button>
+              <button type="button" class="display-btn" data-display="strobe">Strobe</button>
+            </div>
+            <button type="button" id="btn-intonation" class="pill-btn">Entoação</button>
+          </div>
+          <div id="intonation" class="intonation" hidden>
+            <div class="into-head"><strong>Modo entoação</strong><button type="button" id="into-close" class="text-btn">Fechar</button></div>
+            <p id="into-step" class="into-step"></p>
+            <div class="into-progress"><div id="into-bar"></div></div>
+            <p id="into-result" class="into-result"></p>
+            <button type="button" id="into-restart" class="text-btn">Recomeçar</button>
+          </div>
+          <button id="btn-start" class="start-btn" type="button">Começar</button>
+          <p id="tuner-message" class="tuner-message" role="status" aria-live="polite"></p>
+          <p class="muted small">Lá = <span class="a4-label">440</span> Hz</p>
+          <div class="piano-box">
+            <div class="piano-head">
+              <span class="piano-title">Notas de referência</span>
+              <span class="oct">
+                <button type="button" id="oct-down" class="oct-btn" aria-label="Oitava abaixo">◀</button>
+                <span id="oct-range" class="muted"></span>
+                <button type="button" id="oct-up" class="oct-btn" aria-label="Oitava acima">▶</button>
+              </span>
+              <label class="check"><input id="drone" type="checkbox"> Drone</label>
+            </div>
+            <div id="piano" class="piano"></div>
+          </div>
         </div>
       </div>
     </section>
 
     <section id="view-metronome" class="view" aria-label="Metrónomo">
       <div class="metro">
-        <div id="beats" class="beats" aria-hidden="true"></div>
+        <div class="metro-main">
+          <div id="beats" class="beats" aria-hidden="true"></div>
 
-        <div class="bpm-line">
-          <button type="button" class="bpm-step round" data-step="-1" aria-label="Menos 1 BPM">−</button>
-          <div class="bpm-box"><span id="bpm" class="bpm">100</span><span class="bpm-unit">BPM</span></div>
-          <button type="button" class="bpm-step round" data-step="1" aria-label="Mais 1 BPM">+</button>
-        </div>
-
-        <input id="bpm-slider" class="bpm-slider" type="range" step="1" aria-label="Andamento (BPM)">
-
-        <div class="metro-actions">
-          <button id="btn-tap" type="button" class="tap-btn">Tap</button>
-          <button id="btn-metro" type="button" class="start-btn">Começar</button>
-        </div>
-        <div id="bar-info" class="bar-info" aria-live="off"></div>
-
-        <div class="metro-options">
-          <label>Compasso <select id="signature" class="tuning-select"></select></label>
-          <label>Subdivisão
-            <select class="tuning-select" data-setting="subdivision">
-              <option value="1">♩ Semínimas</option>
-              <option value="2">♫ Colcheias</option>
-              <option value="3">Tercinas</option>
-              <option value="4">♬ Semicolcheias</option>
-            </select>
-          </label>
-          <label>Som
-            <select class="tuning-select" data-setting="sound">
-              <option value="click">Clique</option>
-              <option value="wood">Madeira</option>
-              <option value="hihat">Chimbal</option>
-            </select>
-          </label>
-          <label class="check"><input id="accent" type="checkbox"> Acentuar 1.º tempo</label>
-          <label class="check"><input type="checkbox" data-setting="flash"> Flash no 1.º tempo</label>
-        </div>
-
-        <details class="trainer">
-          <summary>Treino de tempo</summary>
-          <label class="check"><input type="checkbox" data-setting="rampOn"> Subir o BPM</label>
-          <div class="trainer-row">
-            +<input type="number" min="1" max="50" data-setting="rampStep"> BPM a cada
-            <input type="number" min="1" max="64" data-setting="rampBars"> compassos, até
-            <input type="number" min="30" max="250" data-setting="rampMax"> BPM
+          <div class="bpm-line">
+            <button type="button" class="bpm-step round" data-step="-1" aria-label="Menos 1 BPM">−</button>
+            <div class="bpm-box"><span id="bpm" class="bpm">100</span><span class="bpm-unit">BPM</span></div>
+            <button type="button" class="bpm-step round" data-step="1" aria-label="Mais 1 BPM">+</button>
           </div>
-          <label class="check"><input type="checkbox" data-setting="muteOn"> Compassos em silêncio ao acaso</label>
-          <div class="trainer-row">
-            <input type="number" min="5" max="90" data-setting="mutePct"> % dos compassos ficam em silêncio
-          </div>
-        </details>
 
+          <input id="bpm-slider" class="bpm-slider" type="range" step="1" aria-label="Andamento (BPM)">
+
+          <div class="metro-actions">
+            <button id="btn-tap" type="button" class="tap-btn">Tap</button>
+            <button id="btn-metro" type="button" class="start-btn">Começar</button>
+          </div>
+          <div id="bar-info" class="bar-info" aria-live="off"></div>
+        </div>
+        <div class="metro-side">
+          <div class="metro-options">
+            <label>Compasso <select id="signature" class="tuning-select"></select></label>
+            <label>Subdivisão
+              <select class="tuning-select" data-setting="subdivision">
+                <option value="1">♩ Semínimas</option>
+                <option value="2">♫ Colcheias</option>
+                <option value="3">Tercinas</option>
+                <option value="4">♬ Semicolcheias</option>
+              </select>
+            </label>
+            <label>Som
+              <select class="tuning-select" data-setting="sound">
+                <option value="click">Clique</option>
+                <option value="wood">Madeira</option>
+                <option value="hihat">Chimbal</option>
+              </select>
+            </label>
+            <label class="check"><input id="accent" type="checkbox"> Acentuar 1.º tempo</label>
+            <label class="check"><input type="checkbox" data-setting="flash"> Flash no 1.º tempo</label>
+          </div>
+
+          <details class="trainer">
+            <summary>Treino de tempo</summary>
+            <label class="check"><input type="checkbox" data-setting="rampOn"> Subir o BPM</label>
+            <div class="trainer-row">
+              +<input type="number" min="1" max="50" data-setting="rampStep"> BPM a cada
+              <input type="number" min="1" max="64" data-setting="rampBars"> compassos, até
+              <input type="number" min="30" max="250" data-setting="rampMax"> BPM
+            </div>
+            <label class="check"><input type="checkbox" data-setting="muteOn"> Compassos em silêncio ao acaso</label>
+            <div class="trainer-row">
+              <input type="number" min="5" max="90" data-setting="mutePct"> % dos compassos ficam em silêncio
+            </div>
+          </details>
+        </div>
       </div>
     </section>
   </main>

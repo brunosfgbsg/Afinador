@@ -1,6 +1,6 @@
 // Metrónomo com agendamento antecipado no Web Audio (temporização precisa,
 // independente de atrasos no ecrã).
-import { getContext, unlockAudio } from './audio.js';
+import { getContext, unlockAudio, setAudioSession } from './audio.js';
 import * as settings from './settings.js';
 import { keepAwake, allowSleep } from './wakelock.js';
 import { t } from './i18n.js';
@@ -167,9 +167,7 @@ export function initMetronome() {
     keepAwake('metronome');
     const ac = getContext();
     // iPhone: tocar mesmo com o botão de silêncio ligado (Safari 16.4+).
-    if (navigator.audioSession) {
-      try { navigator.audioSession.type = 'playback'; } catch { /* ignora */ }
-    }
+    setAudioSession('playback');
     if (ac.state !== 'running') await ac.resume();
     beat = 0;
     sub = 0;
@@ -190,9 +188,7 @@ export function initMetronome() {
     timer = 0;
     queue.length = 0;
     allowSleep('metronome');
-    if (navigator.audioSession) {
-      try { navigator.audioSession.type = 'auto'; } catch { /* ignora */ }
-    }
+    setAudioSession('auto');
     [...els.dots.children].forEach((d) => d.classList.remove('on', 'accent', 'muted'));
     els.barInfo.textContent = '';
     els.start.textContent = t('Começar');

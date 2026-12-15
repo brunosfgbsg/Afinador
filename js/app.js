@@ -46,7 +46,11 @@ dialog.addEventListener('click', (e) => {
 function renderA4() {
   const v = settings.get('a4');
   a4Input.value = v;
-  document.querySelectorAll('.a4-label').forEach((el) => { el.textContent = v; });
+  document.querySelectorAll('.a4-label').forEach((el) => {
+    el.textContent = v;
+    // Só mostra a linha "Lá = …" no afinador quando não é o habitual 440 Hz.
+    el.parentElement.classList.toggle('default-a4', v === 440);
+  });
 }
 
 function setA4(value) {

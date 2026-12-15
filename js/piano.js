@@ -1,24 +1,25 @@
 // Piano de notas de referência (toca a nota para afinar de ouvido) e drone
 // (nota contínua para praticar escalas e afinação).
-import { getContext, unlockAudio, isMicActive } from './audio.js';
+import { getContext, unlockAudio, setAudioSession } from './audio.js';
 import { midiToFreq, noteLabel } from './notes.js';
 import * as settings from './settings.js';
 
-const OCTAVES = 2;
 const MIN_START = 24; // C1
-const MAX_START = 72; // C5
+const TOP = 96;       // C7: a tecla mais aguda
+// Mais oitavas em ecrãs largos.
+const octavesFor = (w) => (w >= 900 ? 4 : w >= 540 ? 3 : 2);
 
 const $ = (id) => document.getElementById(id);
 
 export function initPiano() {
   const els = { keys: $('piano'), down: $('oct-down'), up: $('oct-up'), range: $('oct-range'), drone: $('drone') };
   let drone = null; // { midi, stop() }
+  let OCTAVES = octavesFor(els.keys.clientWidth || window.innerWidth);
+  const maxStart = () => TOP - 12 * OCTAVES;
 
   function ensureSession() {
     // iPhone: tocar mesmo com o botão de silêncio, se o microfone não estiver em uso.
-    if (navigator.audioSession && !isMicActive()) {
-      try { navigator.audioSession.type = 'playback'; } catch { /* ignora */ }
-    }
+    setAudioSession('playback');
   }
 
   function voice(freq, sustain) {
@@ -85,7 +86,7 @@ export function initPiano() {
   }
 
   function render() {
-    const start = settings.get('pianoStart');
+    const start = Math.min(settings.get('pianoStart'), maxStart());
     const lab = (m) => noteLabel(m, settings.get('noteStyle'), settings.get('accidental'));
     const whites = [];
     const blacks = [];
@@ -107,11 +108,11 @@ export function initPiano() {
     els.keys.replaceChildren(...whites, ...blacks);
     els.range.textContent = `${lab(start)}${Math.floor(start / 12) - 1} – ${lab(start + 12 * OCTAVES)}${Math.floor(start / 12) - 1 + OCTAVES}`;
     els.down.disabled = start <= MIN_START;
-    els.up.disabled = start >= MAX_START;
+    els.up.disabled = start >= maxStart();
   }
 
   els.down.addEventListener('click', () => settings.set('pianoStart', Math.max(MIN_START, settings.get('pianoStart') - 12)));
-  els.up.addEventListener('click', () => settings.set('pianoStart', Math.min(MAX_START, settings.get('pianoStart') + 12)));
+  els.up.addEventListener('click', () => settings.set('pianoStart', Math.min(maxStart(), Math.min(settings.get('pianoStart'), maxStart()) + 12)));
   els.drone.checked = settings.get('droneOn');
   els.drone.addEventListener('change', () => {
     settings.set('droneOn', els.drone.checked);
@@ -122,5 +123,10 @@ export function initPiano() {
     if (n === 'a4' && drone) { const m = drone.midi; stopDrone(); drone = { midi: m, ...voice(midiToFreq(m, settings.get('a4')), true) }; render(); }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopDrone(); });
+  // Recalcula o número de oitavas quando o ecrã muda de tamanho (rodar o iPad).
+  new ResizeObserver(() => {
+    const n = octavesFor(els.keys.clientWidth);
+    if (els.keys.clientWidth && n !== OCTAVES) { OCTAVES = n; render(); }
+  }).observe(els.keys);
   render();
 }

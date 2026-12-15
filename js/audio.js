@@ -5,6 +5,19 @@ let ctx = null;
 let micCount = 0;
 export const isMicActive = () => micCount > 0;
 
+/**
+ * Tipo de sessão de áudio no iPhone/iPad (Safari 16.4+).
+ * 'playback' toca mesmo com o botão de silêncio, mas impede o microfone;
+ * por isso, com o microfone ligado usa-se sempre 'play-and-record'.
+ */
+export function setAudioSession(kind) {
+  if (!navigator.audioSession) return;
+  let type = kind;
+  if (kind === 'playback' && micCount > 0) type = 'play-and-record';
+  if (kind === 'auto' && micCount > 0) type = 'play-and-record';
+  try { if (navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch { /* ignora */ }
+}
+
 export const dbToGain = (db) => 10 ** (db / 20);
 export const GAIN_MIN_DB = 0;
 export const GAIN_MAX_DB = 48;
@@ -76,12 +89,21 @@ export class AudioInput {
     };
     if (deviceId) audio.deviceId = { exact: deviceId };
 
+    // O piano ou o metrónomo podem ter posto a sessão em 'playback'.
+    if (navigator.audioSession) {
+      try { navigator.audioSession.type = 'play-and-record'; } catch { /* ignora */ }
+    }
+
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio });
     } catch (err) {
-      // A entrada guardada pode já não existir (interface desligado): usa a de omissão.
-      if (deviceId && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError')) {
+      // Sessão de áudio incompatível: tenta de novo em modo automático.
+      // Entrada guardada já não existe (interface desligado): usa a de omissão.
+      if (/AudioSession/i.test(err?.message || '') && navigator.audioSession) {
+        try { navigator.audioSession.type = 'auto'; } catch { /* ignora */ }
+        stream = await navigator.mediaDevices.getUserMedia({ audio });
+      } else if (deviceId && (err.name === 'OverconstrainedError' || err.name === 'NotFoundError')) {
         delete audio.deviceId;
         stream = await navigator.mediaDevices.getUserMedia({ audio });
       } else {
@@ -152,7 +174,11 @@ export class AudioInput {
   }
 
   stop() {
-    if (this.stream) micCount = Math.max(0, micCount - 1);
+    const had = !!this.stream;
+    if (had) micCount = Math.max(0, micCount - 1);
+    if (had && micCount === 0 && navigator.audioSession) {
+      try { navigator.audioSession.type = 'auto'; } catch { /* ignora */ }
+    }
     this.stream?.getTracks().forEach((t) => t.stop());
     this.source?.disconnect();
     this.analyser?.disconnect();

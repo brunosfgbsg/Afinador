@@ -1,6 +1,15 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.1.6',
+    en: ['Fix: after playing the piano or the metronome, the tuner could fail to start on iPhone/iPad ("AudioSession category is not compatible").', 'New layout: on a landscape iPad and on the Mac the screen is split in two columns; on a portrait iPad everything is bigger; the piano shows more octaves on wide screens.', 'Better use of height on iPhone.'],
+    items: [
+      'Correção: depois de usar o piano ou o metrónomo, o afinador podia não arrancar no iPhone/iPad ("AudioSession category is not compatible").',
+      'Novo layout: no iPad deitado e no Mac o ecrã divide-se em duas colunas; no iPad ao alto fica tudo maior; o piano mostra mais oitavas em ecrãs largos.',
+      'Melhor aproveitamento da altura no iPhone.',
+    ],
+  },
+  {
     version: 'v0.1.5',
     en: ["The app is now available in English and Portuguese (Settings → Language). By default it follows the device language."],
     items: [
