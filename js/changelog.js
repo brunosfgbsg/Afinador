@@ -1,6 +1,12 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.1.3',
+    items: [
+      'Modo entoação: toca a corda solta e depois o 12.º traste; a app mede a diferença e diz para que lado mover a sela da ponte.',
+    ],
+  },
+  {
     version: 'v0.1.2',
     items: [
       'Piano no ecrã do afinador: toca numa tecla para ouvir a nota de referência e afinar de ouvido.',

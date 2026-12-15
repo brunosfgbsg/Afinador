@@ -70,9 +70,20 @@
           <div class="level" title="Nível de entrada"><div id="level" class="level-bar"></div></div>
         </div>
 
-        <div class="segmented" role="group" aria-label="Visualização">
-          <button type="button" class="display-btn" data-display="needle">Ponteiro</button>
-          <button type="button" class="display-btn" data-display="strobe">Strobe</button>
+        <div class="display-row">
+          <div class="segmented" role="group" aria-label="Visualização">
+            <button type="button" class="display-btn" data-display="needle">Ponteiro</button>
+            <button type="button" class="display-btn" data-display="strobe">Strobe</button>
+          </div>
+          <button type="button" id="btn-intonation" class="pill-btn">Entoação</button>
+        </div>
+
+        <div id="intonation" class="intonation" hidden>
+          <div class="into-head"><strong>Modo entoação</strong><button type="button" id="into-close" class="text-btn">Fechar</button></div>
+          <p id="into-step" class="into-step"></p>
+          <div class="into-progress"><div id="into-bar"></div></div>
+          <p id="into-result" class="into-result"></p>
+          <button type="button" id="into-restart" class="text-btn">Recomeçar</button>
         </div>
 
         <button id="btn-start" class="start-btn" type="button">Começar</button>

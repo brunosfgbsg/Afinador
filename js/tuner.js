@@ -138,6 +138,7 @@ export function initTuner() {
       if (recent.length > 5) recent.shift();
       const freq = median(recent);
       const a = analyse(freq, currentTuning(), settings.get('a4'), lockedString);
+      document.dispatchEvent(new CustomEvent('tuner-pitch', { detail: { freq: res.freq } }));
 
       // Suaviza o ponteiro sem atrasar demasiado.
       smoothCents = Math.abs(a.cents - smoothCents) > 30 ? a.cents : smoothCents * 0.6 + a.cents * 0.4;

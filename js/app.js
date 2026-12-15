@@ -6,6 +6,7 @@ import { initShortcuts } from './shortcuts.js';
 import { initTuner } from './tuner.js';
 import { initMetronome } from './metronome.js';
 import { initPiano } from './piano.js';
+import { initIntonation } from './intonation.js';
 import { listInputs } from './audio.js';
 
 // --- Separadores ---
@@ -109,6 +110,7 @@ refreshInputs();
 initTuner();
 initMetronome();
 initPiano();
+initIntonation();
 
 // --- Novidades ---
 const newsDialog = document.getElementById('news');
