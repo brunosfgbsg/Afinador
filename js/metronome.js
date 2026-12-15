@@ -256,6 +256,8 @@ export function initMetronome() {
   });
 
   settings.onChange((name) => { if (name === 'bpm') renderBpm(); });
+  // Ao sair da app o motor de áudio é fechado: pára o metrónomo.
+  document.addEventListener('visibilitychange', () => { if (document.hidden && timer) stop(); });
 
   renderBpm();
   renderDots();

@@ -1,6 +1,14 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.2.0',
+    en: ['Fix (iPhone/iPad): after leaving the app and coming back, the tuner, piano and metronome could all go silent. The audio engine is now closed when you leave and created fresh when you return; if iOS asks, one tap on the screen brings it back.', 'The metronome stops when you leave the app.'],
+    items: [
+      'Correção (iPhone/iPad): depois de sair da app e voltar, o afinador, o piano e o metrónomo podiam ficar todos sem som. Agora o motor de áudio é fechado ao sair e criado de novo ao voltar; se o iOS pedir, um toque no ecrã põe tudo a funcionar.',
+      'O metrónomo pára quando sais da app.',
+    ],
+  },
+  {
     version: 'v0.1.9',
     en: ['Fix: after leaving the app and coming back, the tuner could stop detecting sound. The microphone is now released when you leave and requested again when you return.', 'Protection: if the audio goes silent (no signal at all) for 2 seconds, the tuner restarts the microphone by itself.'],
     items: [

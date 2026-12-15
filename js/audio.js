@@ -23,12 +23,27 @@ export const GAIN_MIN_DB = 0;
 export const GAIN_MAX_DB = 48;
 
 export function getContext() {
-  if (!ctx || ctx.state === 'closed') {
+  // 'interrupted' (iOS) ou fechado: o motor antigo já não volta, cria um novo.
+  if (!ctx || ctx.state === 'closed' || ctx.state === 'interrupted') {
+    try { ctx?.close(); } catch { /* ignora */ }
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC({ latencyHint: 'interactive' });
   }
   return ctx;
 }
+
+// No iPhone/iPad, depois de a app ir para segundo plano o AudioContext pode
+// ficar "morto" (nem o piano nem o metrónomo tocam). Por isso, ao sair, fecha-se
+// e ao voltar cria-se um novo. O setTimeout deixa o afinador/metrónomo pararem antes.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  setTimeout(() => {
+    if (!document.hidden || !ctx) return;
+    const old = ctx;
+    ctx = null;
+    try { old.close(); } catch { /* ignora */ }
+  }, 0);
+});
 
 /**
  * Desbloqueia o áudio no iPhone/iPad. TEM de ser chamado diretamente no toque
