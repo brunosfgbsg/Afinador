@@ -1,14 +1,12 @@
 // Ecrã do afinador.
 import { YinDetector } from './pitch.js';
-import { TUNINGS, getTuning, analyse, noteToMidi, midiName } from './notes.js';
+import { TUNINGS, getTuning, analyse, noteLabel } from './notes.js';
 import { AudioInput, describeError, unlockAudio } from './audio.js';
 import * as settings from './settings.js';
 import { keepAwake, allowSleep } from './wakelock.js';
 
 const IN_TUNE_CENTS = 3;
-const HOLD_MS = 1500;
-
- // mantém a última nota visível depois de a corda parar
+const HOLD_MS = 1500; // mantém a última nota visível depois de a corda parar
 
 const $ = (id) => document.getElementById(id);
 const hz = (f) => f.toFixed(1).replace(".", ",");
@@ -16,6 +14,7 @@ const hz = (f) => f.toFixed(1).replace(".", ",");
 export function initTuner() {
   const els = {
     tuning: $('tuning'),
+    capo: $('capo'),
     strings: $('strings'),
     note: $('note'),
     octave: $('octave'),
@@ -47,15 +46,24 @@ export function initTuner() {
     reset();
   });
 
+  const currentTuning = () => getTuning(settings.get('tuning'), settings.get('capo'));
+  const label = (midi) => noteLabel(midi, settings.get('noteStyle'), settings.get('accidental'));
+
+  // --- Capotraste ---
+  els.capo.add(new Option('Sem capo', 0));
+  for (let i = 1; i <= 12; i++) els.capo.add(new Option(`Capo ${i}`, i));
+  els.capo.value = settings.get('capo');
+  els.capo.addEventListener('change', () => settings.set('capo', Number(els.capo.value)));
+
   function renderStrings(active = null) {
-    const t = getTuning(settings.get('tuning'));
+    const t = currentTuning();
     els.strings.hidden = !t.strings.length;
-    els.strings.replaceChildren(...t.strings.map((s, i) => {
+    els.capo.hidden = !t.strings.length;
+    els.strings.replaceChildren(...t.midis.map((m, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'string';
-      const { name } = midiName(noteToMidi(s));
-      b.innerHTML = `${name}<sub>${s.slice(-1)}</sub>`;
+      b.innerHTML = `${label(m)}<sub>${Math.floor(m / 12) - 1}</sub>`;
       b.title = lockedString === i ? 'Corda fixada (toca para voltar ao automático)' : 'Toca para fixar esta corda';
       b.classList.toggle('locked', lockedString === i);
       b.classList.toggle('active', active === i);
@@ -113,14 +121,13 @@ export function initTuner() {
       recent.push(res.freq);
       if (recent.length > 5) recent.shift();
       const freq = median(recent);
-      const t = getTuning(settings.get('tuning'));
-      const a = analyse(freq, t, settings.get('a4'), lockedString);
+      const a = analyse(freq, currentTuning(), settings.get('a4'), lockedString);
 
       // Suaviza o ponteiro sem atrasar demasiado.
       smoothCents = Math.abs(a.cents - smoothCents) > 30 ? a.cents : smoothCents * 0.6 + a.cents * 0.4;
       lastHit = now;
 
-      els.note.textContent = a.name;
+      els.note.textContent = label(a.target);
       els.octave.textContent = a.octave;
       const rounded = Math.round(smoothCents);
       els.cents.textContent = rounded === 0 ? '0 cents' : `${rounded > 0 ? '+' : '−'}${Math.abs(rounded)} cents`;
@@ -139,7 +146,7 @@ export function initTuner() {
     els.message.textContent = '';
     els.start.disabled = true;
     try {
-      const { sampleRate, label } = await input.start(settings.get('inputId'), 4096, { agc: settings.get('agc'), gainDb: settings.get('gainDb') });
+      const { sampleRate, label } = await input.start(settings.get('inputId'), 4096, { agc: settings.get('agc'), gainDb: settings.get('gainDb'), channel: settings.get('channel') });
       detector = new YinDetector(sampleRate, input.buffer.length);
       els.start.textContent = 'Parar';
       els.start.classList.add('on');
@@ -180,7 +187,8 @@ export function initTuner() {
 
   // Trocar de entrada nas Definições reinicia o áudio.
   settings.onChange((name) => {
-    if ((name === 'inputId' || name === 'agc') && input.running) start();
+    if ((name === 'inputId' || name === 'agc' || name === 'channel') && input.running) start();
+    if (['noteStyle', 'accidental', 'capo'].includes(name)) { els.capo.value = settings.get('capo'); renderStrings(); }
     if (name === 'gainDb') input.setGainDb(settings.get('gainDb'));
   });
 

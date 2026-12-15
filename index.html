@@ -32,7 +32,10 @@
   <main>
     <section id="view-tuner" class="view active" aria-label="Afinador">
       <div class="tuner">
-        <select id="tuning" class="tuning-select" aria-label="Afinação"></select>
+        <div class="tuner-top">
+          <select id="tuning" class="tuning-select" aria-label="Afinação"></select>
+          <select id="capo" class="tuning-select" aria-label="Capotraste"></select>
+        </div>
 
         <div id="strings" class="strings" aria-label="Cordas"></div>
 
@@ -121,9 +124,34 @@
       </div>
 
       <div class="group">
+        <label class="row" for="note-style">
+          <span>Nomes das notas</span>
+          <select id="note-style" class="input-select">
+            <option value="letters">C D E F G A B</option>
+            <option value="solfege">Dó Ré Mi Fá Sol Lá Si</option>
+          </select>
+        </label>
+        <label class="row" for="accidental">
+          <span>Alterações</span>
+          <select id="accidental" class="input-select">
+            <option value="sharp">Sustenidos (♯)</option>
+            <option value="flat">Bemóis (♭)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="group">
         <label class="row" for="input-select">
           <span>Entrada áudio</span>
           <select id="input-select" class="input-select"></select>
+        </label>
+        <label class="row" for="channel">
+          <span>Canal de entrada</span>
+          <select id="channel" class="input-select">
+            <option value="mix">Ambos (misturar)</option>
+            <option value="1">Entrada 1 (esquerda)</option>
+            <option value="2">Entrada 2 (direita)</option>
+          </select>
         </label>
         <label class="row" for="gain">
           <span>Ganho de entrada</span>

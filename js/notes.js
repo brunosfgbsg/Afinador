@@ -2,6 +2,23 @@
 
 export const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 
+const NAMES = {
+  letters: {
+    sharp: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
+    flat: ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'],
+  },
+  solfege: {
+    sharp: ['Dó', 'Dó♯', 'Ré', 'Ré♯', 'Mi', 'Fá', 'Fá♯', 'Sol', 'Sol♯', 'Lá', 'Lá♯', 'Si'],
+    flat: ['Dó', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fá', 'Sol♭', 'Sol', 'Lá♭', 'Lá', 'Si♭', 'Si'],
+  },
+};
+
+/** Nome da nota de um número MIDI, conforme as preferências (letras/Dó-Ré-Mi, ♯/♭). */
+export function noteLabel(midi, style = 'letters', accidental = 'sharp') {
+  const table = (NAMES[style] || NAMES.letters)[accidental] || NAMES.letters.sharp;
+  return table[((Math.round(midi) % 12) + 12) % 12];
+}
+
 const NOTE_INDEX = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
 /** 'E2' -> 40 ; 'B0' -> 23 ; aceita sustenido com '#'. */
@@ -33,8 +50,9 @@ export const TUNINGS = [
   { id: 'bass5', label: 'Baixo 5 cordas', strings: ['B0', 'E1', 'A1', 'D2', 'G2'] },
 ];
 
-export function getTuning(id) {
-  return TUNINGS.find((t) => t.id === id) || TUNINGS[1];
+export function getTuning(id, capo = 0) {
+  const t = TUNINGS.find((x) => x.id === id) || TUNINGS[1];
+  return { ...t, midis: t.strings.map((s) => noteToMidi(s) + capo) };
 }
 
 /**
@@ -52,7 +70,7 @@ export function analyse(freq, tuning, a4, lockedString = null) {
   if (!tuning.strings.length) {
     target = Math.round(midi);
   } else {
-    const mids = tuning.strings.map(noteToMidi);
+    const mids = tuning.midis || tuning.strings.map(noteToMidi);
     if (lockedString != null && mids[lockedString] != null) {
       stringIndex = lockedString;
     } else {

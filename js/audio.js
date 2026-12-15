@@ -68,6 +68,8 @@ export class AudioInput {
       noiseSuppression: false,
       // Ganho automático: sobe muito o nível do microfone embutido (iPad/iPhone).
       autoGainControl: !!opts.agc,
+      // Pede estéreo para poder escolher a entrada 1 ou 2 de um interface.
+      channelCount: { ideal: 2 },
     };
     if (deviceId) audio.deviceId = { exact: deviceId };
 
@@ -116,7 +118,18 @@ export class AudioInput {
     // Ganho de entrada ajustável (Definições), aplicado antes da análise.
     this.gain = ac.createGain();
     this.gain.gain.value = dbToGain(opts.gainDb ?? 24);
-    this.source.connect(this.gain).connect(this.highpass).connect(this.lowpass1).connect(this.lowpass2).connect(this.analyser);
+    // Canal: 'mix' junta as duas entradas; '1'/'2' usa só a esquerda/direita
+    // (UMC22: entrada 1 = microfone/linha, entrada 2 = instrumento).
+    let head = this.source;
+    const chCount = stream.getAudioTracks()[0]?.getSettings?.().channelCount;
+    if ((opts.channel === '1' || opts.channel === '2') && chCount !== 1) {
+      this.splitter = ac.createChannelSplitter(2);
+      this.source.connect(this.splitter);
+      this.picked = ac.createGain();
+      this.splitter.connect(this.picked, opts.channel === '1' ? 0 : 1);
+      head = this.picked;
+    }
+    head.connect(this.gain).connect(this.highpass).connect(this.lowpass1).connect(this.lowpass2).connect(this.analyser);
     // O Safari só processa nós ligados à saída: liga a um ganho 0 (sem som).
     this.mute = ac.createGain();
     this.mute.gain.value = 0;
@@ -138,9 +151,11 @@ export class AudioInput {
     this.stream?.getTracks().forEach((t) => t.stop());
     this.source?.disconnect();
     this.analyser?.disconnect();
-    [this.gain, this.highpass, this.lowpass1, this.lowpass2].forEach((n) => n?.disconnect());
+    [this.splitter, this.picked, this.gain, this.highpass, this.lowpass1, this.lowpass2].forEach((n) => n?.disconnect());
     this.mute?.disconnect();
     this.mute = null;
+    this.splitter = null;
+    this.picked = null;
     this.stream = null;
     this.source = null;
     this.analyser = null;

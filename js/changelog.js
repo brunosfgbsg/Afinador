@@ -1,6 +1,14 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.0.9',
+    items: [
+      'Nomes das notas em Dó-Ré-Mi (opcional) e escolha entre sustenidos e bemóis.',
+      'Capotraste: escolhe a casa e o afinador ajusta as notas das cordas.',
+      'Canal de entrada: usar só a entrada 1 ou a 2 de um interface (ex.: UMC22).',
+    ],
+  },
+  {
     version: 'v0.0.8',
     items: [
       'Aviso automático quando há uma versão nova, ao abrir a app.',

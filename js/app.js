@@ -97,6 +97,13 @@ document.addEventListener('audio-permission', refreshInputs);
 navigator.mediaDevices?.addEventListener?.('devicechange', refreshInputs);
 refreshInputs();
 
+// --- Preferências simples (selects ligados a uma definição) ---
+[['note-style', 'noteStyle'], ['accidental', 'accidental'], ['channel', 'channel']].forEach(([id, key]) => {
+  const el = document.getElementById(id);
+  el.value = settings.get(key);
+  el.addEventListener('change', () => settings.set(key, el.value));
+});
+
 // --- Afinador e metrónomo ---
 initTuner();
 initMetronome();
