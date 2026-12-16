@@ -75,6 +75,15 @@
             <select id="tuning" class="tuning-select" aria-label="Afinação"></select>
             <select id="capo" class="tuning-select" aria-label="Capotraste"></select>
           </div>
+          <div class="input-row">
+            <svg class="input-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+            <select id="input-select" class="tuning-select" aria-label="Entrada áudio"></select>
+            <select id="channel" class="tuning-select" aria-label="Canal de entrada">
+              <option value="mix">Entradas 1+2</option>
+              <option value="1">Entrada 1</option>
+              <option value="2">Entrada 2</option>
+            </select>
+          </div>
           <div class="display-row">
             <div class="segmented" role="group" aria-label="Visualização">
               <button type="button" class="display-btn" data-display="needle">Ponteiro</button>
@@ -226,18 +235,6 @@
       </div>
 
       <div class="group">
-        <label class="row" for="input-select">
-          <span>Entrada áudio</span>
-          <select id="input-select" class="input-select"></select>
-        </label>
-        <label class="row" for="channel">
-          <span>Canal de entrada</span>
-          <select id="channel" class="input-select">
-            <option value="mix">Ambos (misturar)</option>
-            <option value="1">Entrada 1 (esquerda)</option>
-            <option value="2">Entrada 2 (direita)</option>
-          </select>
-        </label>
         <label class="row" for="gain">
           <span>Ganho de entrada</span>
           <span class="range-wrap"><input id="gain" type="range" min="0" max="48" step="3"><span id="gain-value" class="muted"></span></span>
@@ -246,7 +243,6 @@
           <span>Ganho automático<br><small class="muted">Recomendado no microfone do iPhone/iPad</small></span>
           <input id="agc" type="checkbox" class="switch">
         </label>
-        <p class="status muted">Para ver o nome do interface (ex.: UMC22), autoriza primeiro o microfone no afinador.</p>
       </div>
 
       <div class="group">

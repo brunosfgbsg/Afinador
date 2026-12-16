@@ -219,7 +219,7 @@ export function initTuner() {
       detector = new YinDetector(sampleRate, input.buffer.length);
       silentFrames = 0;
       showTapHint(false);
-      els.message.textContent = label ? t('Entrada: {name}', { name: label }) : '';
+      els.message.textContent = ''; // a entrada já se vê no seletor
       document.dispatchEvent(new CustomEvent('audio-permission'));
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(frame);

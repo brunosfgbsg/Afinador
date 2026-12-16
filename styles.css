@@ -523,3 +523,9 @@ body.stage .tuner-side .mic-btn { display: inline-flex; }
   font-size: 14px;
   line-height: 1.5;
 }
+
+/* Entrada áudio no ecrã do afinador */
+.input-row { order: 1; display: flex; align-items: center; gap: 8px; justify-content: center; flex-wrap: wrap; max-width: 100%; }
+.input-ico { color: var(--muted); flex: none; }
+.input-row #input-select { max-width: min(260px, 55vw); text-overflow: ellipsis; }
+body.stage .input-row { display: none !important; }
