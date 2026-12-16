@@ -512,3 +512,14 @@ body.stage .tuner-side .mic-btn { display: inline-flex; }
 .tap-hint-box { text-align: center; background: var(--panel); border: 1px solid var(--accent); border-radius: 18px; padding: 22px 28px; color: var(--accent); }
 .tap-hint-box p { margin: 8px 0 0; font-size: 18px; font-weight: 600; color: var(--text); }
 .tap-hint { pointer-events: none; }
+
+/* Rodapé das Definições */
+.credits {
+  margin-top: 8px;
+  padding: 16px 12px 4px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}

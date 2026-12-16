@@ -1,6 +1,11 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.2.1',
+    en: ['Credits at the bottom of Settings.'],
+    items: ['Créditos no fundo das Definições.'],
+  },
+  {
     version: 'v0.2.0',
     en: ['Fix (iPhone/iPad): after leaving the app and coming back, the tuner, piano and metronome could all go silent. The audio engine is now closed when you leave and created fresh when you return; if iOS asks, one tap on the screen brings it back.', 'The metronome stops when you leave the app.'],
     items: [

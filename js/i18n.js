@@ -75,7 +75,7 @@ const EN = {
   'Ganho de entrada': 'Input gain',
   'Ganho automático': 'Auto gain',
   'Recomendado no microfone do iPhone/iPad': 'Recommended for the iPhone/iPad mic',
-  'Para ver o nome do interface (ex.: UMC22), carrega primeiro em "Começar" e autoriza o microfone.': 'To see your interface name (e.g. UMC22), press "Start" first and allow the microphone.',
+  'Para ver o nome do interface (ex.: UMC22), autoriza primeiro o microfone no afinador.': 'To see your interface name (e.g. UMC22), allow the microphone in the tuner first.',
   'Versão': 'Version',
   'Procurar atualizações': 'Check for updates',
   'Novidades': "What's new",

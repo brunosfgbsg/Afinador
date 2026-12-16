@@ -31,6 +31,7 @@ const statusEl = document.getElementById('update-status');
 const updateBtn = document.getElementById('btn-update');
 
 document.getElementById('version').textContent = VERSION;
+document.getElementById('credits-text').textContent = `${t('Afinador')} ${VERSION} · Designed and Developed by Bruno S. Gonçalves`;
 
 document.getElementById('btn-settings').addEventListener('click', () => {
   refreshInputs();
