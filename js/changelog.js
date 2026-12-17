@@ -1,6 +1,11 @@
 // Novidades de cada versão (a mais recente primeiro). Mostradas depois de atualizar.
 export const CHANGELOG = [
   {
+    version: 'v0.2.3',
+    en: ['The credits at the bottom of Settings always stay the same, whatever the language.'],
+    items: ['Os créditos no fundo das Definições ficam sempre iguais, em qualquer idioma.'],
+  },
+  {
     version: 'v0.2.2',
     en: ['The audio input and input channel are now chosen right on the tuner screen, instead of in Settings.'],
     items: ['A entrada áudio e o canal de entrada escolhem-se agora diretamente no ecrã do afinador, em vez das Definições.'],
